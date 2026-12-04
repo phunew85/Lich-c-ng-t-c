@@ -1,0 +1,6 @@
+{
+  "name": "Lịch Công Tác Tuần",
+  "description": "Ứng dụng quản lý và theo dõi lịch công tác tuần dành cho cán bộ, giáo viên nhà trường.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

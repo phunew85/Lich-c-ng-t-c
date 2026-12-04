@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "ScheduleItem": {
+      "title": "ScheduleItem",
+      "description": "A scheduled weekly work item or event for school staff and teachers.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Work item title or content."
+        },
+        "weekStart": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date (YYYY-MM-DD) of the Monday starting the target week."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date (YYYY-MM-DD) when the work item takes place."
+        },
+        "session": {
+          "type": "string",
+          "enum": ["morning", "afternoon", "evening"],
+          "description": "Day session (Sang, Chieu, Toi)."
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "Start time in HH:mm format."
+        },
+        "endTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "End time in HH:mm format."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150,
+          "description": "Room or venue where the activity takes place."
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Lead person or host role."
+        },
+        "participants": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Invited departments, groups, or staff."
+        },
+        "department": {
+          "type": "string",
+          "enum": ["bgh", "chuyen_mon", "doan_the", "hanh_chinh", "toan_truong"],
+          "description": "Responsible unit or department."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "important", "urgent"],
+          "description": "Importance or urgency flag."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional preparation notes or attachments description."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["school", "draft"],
+          "description": "Whether the schedule item is published to all faculty or kept as a draft."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "completed", "cancelled"],
+          "description": "Execution status of the schedule item."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the creator."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "weekStart",
+        "date",
+        "session",
+        "startTime",
+        "endTime",
+        "location",
+        "host",
+        "participants",
+        "department",
+        "priority",
+        "visibility",
+        "status",
+        "createdBy",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeekAnnouncement": {
+      "title": "WeekAnnouncement",
+      "description": "Weekly focus theme, school year metadata, and duty leadership assignment.",
+      "type": "object",
+      "properties": {
+        "weekStart": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date of the Monday starting the week."
+        },
+        "weekNumber": {
+          "type": "integer",
+          "description": "Academic or calendar week number (1-53)."
+        },
+        "schoolYear": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Academic year label."
+        },
+        "focusTheme": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Key weekly priorities for the school."
+        },
+        "dutyOfficer": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150,
+          "description": "Leadership or staff on duty for the week."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["school"],
+          "description": "Public visibility flag for all school teachers."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the last editor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "weekStart",
+        "weekNumber",
+        "schoolYear",
+        "focusTheme",
+        "dutyOfficer",
+        "visibility",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "RoleRecord": {
+      "title": "RoleRecord",
+      "description": "Authorized editor or administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Staff Google email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Full name or position label."
+        },
+        "roleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "School role title (e.g. Van thu, Pho Hieu truong)."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted."
+        }
+      },
+      "required": ["uid", "email", "displayName", "roleLabel", "addedBy", "createdAt"]
+    },
+    "StaffSubscription": {
+      "title": "StaffSubscription",
+      "description": "Personal teacher preferences and starred schedule items.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID matching document ID."
+        },
+        "preferredDepartment": {
+          "type": "string",
+          "enum": ["all", "bgh", "chuyen_mon", "doan_the", "hanh_chinh", "toan_truong"],
+          "description": "Default department filter for this teacher."
+        },
+        "starredItemIds": {
+          "type": "array",
+          "description": "Bounded list (max 50) of starred schedule item IDs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["userId", "preferredDepartment", "starredItemIds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/scheduleItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ScheduleItem" },
+      "description": "School weekly schedule items; published items (visibility == 'school') are readable by all staff, while drafts and mutations are restricted to verified editors and admins."
+    },
+    "/weekAnnouncements/{weekId}": {
+      "schema": { "$ref": "#/entities/WeekAnnouncement" },
+      "description": "Weekly focus summary and leadership duty officer keyed by Monday date (YYYY-MM-DD)."
+    },
+    "/editors/{uid}": {
+      "schema": { "$ref": "#/entities/RoleRecord" },
+      "description": "Staff members authorized to create and edit weekly schedule items."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/RoleRecord" },
+      "description": "School administrators with full management access."
+    },
+    "/staffSubscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/StaffSubscription" },
+      "description": "Private teacher preferences and starred schedule IDs isolated per user."
+    }
+  }
+}

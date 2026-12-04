@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDate(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTime(val) {
+      return val is string && val.size() == 5 && val.matches('^[0-9]{2}:[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'phunew@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isEditor() {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/editors/$(request.auth.uid))
+      );
+    }
+
+    // Validation blueprints
+    function isValidScheduleItem(data) {
+      return data.keys().hasAll([
+          'title', 'weekStart', 'date', 'session', 'startTime', 'endTime',
+          'location', 'host', 'participants', 'department', 'priority',
+          'visibility', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'weekStart', 'date', 'session', 'startTime', 'endTime',
+          'location', 'host', 'participants', 'department', 'priority', 'notes',
+          'visibility', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        isValidDate(data.weekStart) &&
+        isValidDate(data.date) &&
+        data.session in ['morning', 'afternoon', 'evening'] &&
+        isValidTime(data.startTime) &&
+        isValidTime(data.endTime) &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 150 &&
+        data.host is string && data.host.size() >= 1 && data.host.size() <= 120 &&
+        data.participants is string && data.participants.size() >= 1 && data.participants.size() <= 200 &&
+        data.department in ['bgh', 'chuyen_mon', 'doan_the', 'hanh_chinh', 'toan_truong'] &&
+        data.priority in ['normal', 'important', 'urgent'] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        data.visibility in ['school', 'draft'] &&
+        data.status in ['scheduled', 'completed', 'cancelled'] &&
+        isValidId(data.createdBy) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWeekAnnouncement(data, weekId) {
+      return data.keys().hasAll([
+          'weekStart', 'weekNumber', 'schoolYear', 'focusTheme', 'dutyOfficer',
+          'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'weekStart', 'weekNumber', 'schoolYear', 'focusTheme', 'dutyOfficer',
+          'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        isValidDate(data.weekStart) &&
+        data.weekStart == weekId &&
+        data.weekNumber is int && data.weekNumber >= 1 && data.weekNumber <= 53 &&
+        data.schoolYear is string && data.schoolYear.size() >= 1 && data.schoolYear.size() <= 30 &&
+        data.focusTheme is string && data.focusTheme.size() <= 300 &&
+        data.dutyOfficer is string && data.dutyOfficer.size() <= 150 &&
+        data.visibility == 'school' &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoleRecord(data, docUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'roleLabel', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'roleLabel', 'addedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == docUid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.roleLabel is string && data.roleLabel.size() >= 1 && data.roleLabel.size() <= 80 &&
+        isValidId(data.addedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStaffSubscription(data, docUid) {
+      return data.keys().hasAll(['userId', 'preferredDepartment', 'starredItemIds', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'preferredDepartment', 'starredItemIds', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.userId == docUid &&
+        data.preferredDepartment in ['all', 'bgh', 'chuyen_mon', 'doan_the', 'hanh_chinh', 'toan_truong'] &&
+        data.starredItemIds is list &&
+        data.starredItemIds.size() <= 50 &&
+        (data.starredItemIds.size() == 0 || (data.starredItemIds[0] is string && data.starredItemIds[0].size() <= 128)) &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Weekly Schedule Items
+    match /scheduleItems/{itemId} {
+      allow get: if isValidId(itemId) && (
+        existing().visibility == 'school' ||
+        isEditor() ||
+        (isVerifiedUser() && existing().createdBy == request.auth.uid)
+      );
+
+      // No get()/exists() inside allow list (Cost-Optimization Clause)
+      allow list: if existing().visibility == 'school' ||
+        isBootstrappedAdmin() ||
+        (isVerifiedUser() && existing().createdBy == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidScheduleItem(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isEditor();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidScheduleItem(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isEditor() &&
+            existing().status == 'scheduled' &&
+            (
+              // Action: Edit item details
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'weekStart', 'date', 'session', 'startTime', 'endTime',
+                'location', 'host', 'participants', 'department', 'priority',
+                'notes', 'visibility', 'status', 'updatedAt'
+              ]) ||
+              // Action: Quick status update
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        (isAdmin() || (isEditor() && existing().status == 'scheduled'));
+    }
+
+    // 2. Weekly Focus Announcements
+    match /weekAnnouncements/{weekId} {
+      allow get: if isValidId(weekId) && existing().visibility == 'school';
+      allow list: if existing().visibility == 'school';
+
+      allow create: if isVerifiedUser() &&
+        isValidId(weekId) &&
+        isValidWeekAnnouncement(incoming(), weekId) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isEditor();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(weekId) &&
+        isValidWeekAnnouncement(incoming(), weekId) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'weekNumber', 'schoolYear', 'focusTheme', 'dutyOfficer', 'updatedBy', 'updatedAt'
+        ]) &&
+        isEditor();
+
+      allow delete: if isVerifiedUser() && isValidId(weekId) && isAdmin();
+    }
+
+    // 3. Authorized Editors (PII protected)
+    match /editors/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().uid == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidRoleRecord(incoming(), uid) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidRoleRecord(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'roleLabel', 'email']) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(uid) && isAdmin();
+    }
+
+    // 4. School Administrators (PII protected)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().uid == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidRoleRecord(incoming(), uid) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidRoleRecord(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'roleLabel', 'email']) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(uid) && isBootstrappedAdmin();
+    }
+
+    // 5. Personal Staff Preferences & Starred Schedule Items
+    match /staffSubscriptions/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidStaffSubscription(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidStaffSubscription(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['preferredDepartment', 'starredItemIds', 'updatedAt']);
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}

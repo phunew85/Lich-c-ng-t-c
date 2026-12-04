@@ -1,0 +1,1353 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Award,
+  BookOpen,
+  Building2,
+  Calendar,
+  CalendarCheck,
+  CalendarCheck2,
+  CalendarDays,
+  CalendarOff,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Download,
+  Edit3,
+  FileEdit,
+  FileText,
+  Flag,
+  Layers,
+  LayoutGrid,
+  List,
+  Lock,
+  MapPin,
+  Megaphone,
+  Moon,
+  Plus,
+  Printer,
+  RotateCcw,
+  Search,
+  Slash,
+  Sparkles,
+  Star,
+  Sun,
+  Sunset,
+  Trash2,
+  TrendingUp,
+  User as UserIcon,
+  UserCheck,
+  Users,
+} from 'lucide-react';
+import {
+  DEPARTMENT_LABELS,
+  DepartmentType,
+  PRIORITY_LABELS,
+  ScheduleItem,
+  ScheduleStatus,
+  SESSION_LABELS,
+  SessionType,
+  STATUS_LABELS,
+  WeekAnnouncement,
+} from '../types/schedule';
+import {
+  addDaysIso,
+  formatDisplayDate,
+  formatShortDate,
+  getAcademicYear,
+  getIsoWeekNumber,
+  getMondayIso,
+  getTodayIso,
+  getWeekDays,
+} from '../utils/dateUtils';
+import { WorkspaceTab } from './TopBar';
+
+const HERO_CAMPUS_IMAGE = '/src/assets/images/school_campus_header_1796382760169.jpg';
+
+interface WeeklyScheduleBoardProps {
+  activeTab: WorkspaceTab;
+  selectedWeekStart: string;
+  onChangeWeek: (weekStart: string) => void;
+  selectedDepartment: DepartmentType | 'all';
+  onChangeDepartment: (dept: DepartmentType | 'all') => void;
+  selectedSession: SessionType | 'all';
+  onChangeSession: (session: SessionType | 'all') => void;
+  items: ScheduleItem[];
+  allWeekItems: ScheduleItem[];
+  announcement: WeekAnnouncement | null;
+  loading: boolean;
+  canEdit: boolean;
+  isAdmin: boolean;
+  starredIds: string[];
+  searchQuery: string;
+  onSearchChange: (q: string) => void;
+  onToggleStar: (itemId: string) => void;
+  onInspectItem: (item: ScheduleItem) => void;
+  onEditItem: (item: ScheduleItem) => void;
+  onCreateItem: (defaultDate?: string, defaultSession?: SessionType) => void;
+  onDeleteItem: (itemId: string) => Promise<void>;
+  onQuickStatus: (itemId: string, status: ScheduleStatus) => Promise<void>;
+  onEditAnnouncement: () => void;
+  onSeedSample: () => Promise<void>;
+  onResetFilters: () => void;
+  onJumpToToday: () => void;
+  hasActiveFilters: boolean;
+}
+
+const SchoolCrest: React.FC = () => (
+  <svg
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className="w-12 h-12 shrink-0 text-white"
+  >
+    <rect
+      x="3"
+      y="3"
+      width="42"
+      height="42"
+      rx="10"
+      fill="white"
+      fillOpacity="0.1"
+      stroke="currentColor"
+      strokeOpacity="0.45"
+      strokeWidth="1.5"
+    />
+    <path
+      d="M24 11.5L25.8 16.2L30.8 16.4L26.9 19.5L28.2 24.3L24 21.5L19.8 24.3L21.1 19.5L17.2 16.4L22.2 16.2L24 11.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12.5 27.5C16.2 26.2 20.1 26.7 24 29C27.9 26.7 31.8 26.2 35.5 27.5V36.2C31.8 34.9 27.9 35.4 24 37.5C20.1 35.4 16.2 34.9 12.5 36.2V27.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M24 29V37.5"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const SessionIcon: React.FC<{ session: SessionType }> = ({ session }) => {
+  if (session === 'morning') {
+    return <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />;
+  }
+  if (session === 'afternoon') {
+    return <Sunset className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+  }
+  return <Moon className="w-3.5 h-3.5 text-indigo-700 shrink-0" aria-hidden="true" />;
+};
+
+const DepartmentIcon: React.FC<{ department: DepartmentType }> = ({ department }) => {
+  switch (department) {
+    case 'toan_truong':
+      return <Building2 className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'bgh':
+      return <Award className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'chuyen_mon':
+      return <BookOpen className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'doan_the':
+      return <Flag className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'hanh_chinh':
+      return <ClipboardList className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+  }
+};
+
+export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
+  activeTab,
+  selectedWeekStart,
+  onChangeWeek,
+  selectedDepartment,
+  onChangeDepartment,
+  selectedSession,
+  onChangeSession,
+  items,
+  allWeekItems,
+  announcement,
+  loading,
+  canEdit,
+  isAdmin,
+  starredIds,
+  searchQuery,
+  onSearchChange,
+  onToggleStar,
+  onInspectItem,
+  onEditItem,
+  onCreateItem,
+  onDeleteItem,
+  onQuickStatus,
+  onEditAnnouncement,
+  onSeedSample,
+  onResetFilters,
+  onJumpToToday,
+  hasActiveFilters,
+}) => {
+  const [selectedDayFilter, setSelectedDayFilter] = useState<string>('all');
+  const [priorityOnly, setPriorityOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<'timeline' | 'matrix'>('timeline');
+  const [seeding, setSeeding] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  const weekDays = useMemo(() => getWeekDays(selectedWeekStart), [selectedWeekStart]);
+  const todayIso = getTodayIso();
+  const currentWeekMonday = getMondayIso(todayIso);
+  const weekEndIso = addDaysIso(selectedWeekStart, 6);
+  const weekNumber = announcement?.weekNumber ?? getIsoWeekNumber(selectedWeekStart);
+  const schoolYear = announcement?.schoolYear ?? getAcademicYear(selectedWeekStart);
+
+  // Live KPI stats derived from week items
+  const kpiStats = useMemo(() => {
+    const total = allWeekItems.length;
+    const todayCount = allWeekItems.filter((i) => i.date === todayIso).length;
+    const priorityCount = allWeekItems.filter(
+      (i) => i.priority === 'important' || i.priority === 'urgent'
+    ).length;
+    const completedCount = allWeekItems.filter((i) => i.status === 'completed').length;
+    const completionRatio = total > 0 ? completedCount / total : 0;
+    return { total, todayCount, priorityCount, completedCount, completionRatio };
+  }, [allWeekItems, todayIso]);
+
+  const displayedItems = useMemo(() => {
+    if (!priorityOnly) return items;
+    return items.filter((i) => i.priority === 'important' || i.priority === 'urgent');
+  }, [items, priorityOnly]);
+
+  const visibleDays = useMemo(() => {
+    if (activeTab === 'today') {
+      const todayDay = weekDays.find((d) => d.isoDate === todayIso);
+      return todayDay ? [todayDay] : weekDays;
+    }
+    if (selectedDayFilter !== 'all') {
+      return weekDays.filter((d) => d.isoDate === selectedDayFilter);
+    }
+    return weekDays;
+  }, [activeTab, weekDays, todayIso, selectedDayFilter]);
+
+  const itemsByDay = useMemo(() => {
+    const map = new Map<string, ScheduleItem[]>();
+    for (const day of weekDays) {
+      map.set(day.isoDate, []);
+    }
+    const sorted = [...displayedItems].sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return a.startTime.localeCompare(b.startTime);
+    });
+    for (const item of sorted) {
+      const list = map.get(item.date);
+      if (list) {
+        list.push(item);
+      }
+    }
+    return map;
+  }, [displayedItems, weekDays]);
+
+  const matrixDays = useMemo(() => {
+    const sundayIso = addDaysIso(selectedWeekStart, 6);
+    const hasSunday = displayedItems.some((i) => i.date === sundayIso);
+    return hasSunday ? weekDays : weekDays.slice(0, 6);
+  }, [weekDays, displayedItems, selectedWeekStart]);
+
+  const matrixSessions = useMemo<SessionType[]>(() => {
+    const hasEvening = displayedItems.some((i) => i.session === 'evening');
+    return hasEvening ? ['morning', 'afternoon', 'evening'] : ['morning', 'afternoon'];
+  }, [displayedItems]);
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    setActionError(null);
+    try {
+      await onSeedSample();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Không thể nạp lịch mẫu.');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      'Ngày',
+      'Thứ',
+      'Buổi',
+      'Giờ bắt đầu',
+      'Giờ kết thúc',
+      'Nội dung công việc',
+      'Địa điểm',
+      'Chủ trì',
+      'Thành phần tham dự',
+      'Bộ phận',
+      'Mức độ',
+      'Trạng thái',
+      'Ghi chú',
+    ];
+    const escapeCsv = (val: string) => `"${(val || '').replace(/"/g, '""')}"`;
+    const sorted = [...displayedItems].sort((a, b) =>
+      a.date !== b.date ? a.date.localeCompare(b.date) : a.startTime.localeCompare(b.startTime)
+    );
+    const rows = sorted.map((item) => {
+      const dayMeta = weekDays.find((d) => d.isoDate === item.date);
+      return [
+        formatDisplayDate(item.date),
+        dayMeta?.dayName || '',
+        SESSION_LABELS[item.session],
+        item.startTime,
+        item.endTime,
+        item.title,
+        item.location,
+        item.host,
+        item.participants,
+        DEPARTMENT_LABELS[item.department],
+        PRIORITY_LABELS[item.priority],
+        STATUS_LABELS[item.status],
+        item.notes || '',
+      ]
+        .map(escapeCsv)
+        .join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `lich-cong-tac-tuan-${weekNumber}-nguyen-khuyen-${selectedWeekStart}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleQuickStatusAction = async (itemId: string, nextStatus: ScheduleStatus) => {
+    setActionError(null);
+    try {
+      await onQuickStatus(itemId, nextStatus);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái.');
+    }
+  };
+
+  const handleDeleteConfirm = async (itemId: string) => {
+    setActionError(null);
+    try {
+      await onDeleteItem(itemId);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Không thể xóa mục công việc.');
+    }
+  };
+
+  return (
+    <div className="print-container space-y-5">
+      {/* Formal Print-Only School Header */}
+      <div className="hidden print-only border-b-2 border-[#0F2E6D] pb-4 mb-4">
+        <div className="flex items-start justify-between gap-6">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-[#0F2E6D]">
+              Trường Tiểu học và THCS Nguyễn Khuyến
+            </p>
+            <h1 className="font-display text-2xl font-bold text-slate-900 mt-1">
+              LỊCH CÔNG TÁC TUẦN THỨ {weekNumber}
+            </h1>
+            <p className="text-sm text-slate-700 mt-0.5 tabular-nums">
+              Năm học {schoolYear} · Từ ngày {formatDisplayDate(selectedWeekStart)} đến ngày{' '}
+              {formatDisplayDate(weekEndIso)}
+            </p>
+          </div>
+          {announcement?.dutyOfficer && (
+            <div className="text-right text-xs text-slate-700">
+              <p className="font-semibold text-slate-900">Trực lãnh đạo tuần:</p>
+              <p>{announcement.dutyOfficer}</p>
+            </div>
+          )}
+        </div>
+        {announcement?.focusTheme && (
+          <p className="text-sm text-slate-800 mt-3 pt-2 border-t border-slate-300">
+            <span className="font-semibold">Trọng tâm tuần:</span> {announcement.focusTheme}
+          </p>
+        )}
+      </div>
+
+      {/* Balanced 50/50 Institutional School Hero Header + Focus & KPI Strip */}
+      <section className="no-print border border-[#C6D5EC] rounded-xl overflow-hidden bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* Left Column (50%): Royal Blue Weekly Governance & Controls */}
+          <div className="lg:col-span-6 bg-gradient-to-br from-[#0A204E] via-[#133B86] to-[#1A4FB3] text-white p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5">
+            <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+              <SchoolCrest />
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-xs sm:text-sm font-medium text-blue-100/95">
+                  Trường Tiểu học và THCS Nguyễn Khuyến
+                </p>
+                <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white leading-tight text-balance">
+                  {activeTab === 'today'
+                    ? 'Lịch Công Tác Hôm Nay'
+                    : activeTab === 'starred'
+                    ? 'Công Việc Đang Theo Dõi'
+                    : `Lịch Công Tác Tuần Thứ ${weekNumber}`}
+                </h1>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-blue-100 pt-0.5">
+                  <span className="tabular-nums font-medium text-white">
+                    Năm học {schoolYear}
+                  </span>
+                  <span aria-hidden="true" className="text-blue-200/60">
+                    ·
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    {activeTab === 'today'
+                      ? formatDisplayDate(todayIso)
+                      : `${formatDisplayDate(selectedWeekStart)} – ${formatDisplayDate(weekEndIso)}`}
+                  </span>
+                  {selectedWeekStart === currentWeekMonday && (
+                    <>
+                      <span aria-hidden="true" className="text-blue-200/60">
+                        ·
+                      </span>
+                      <span className="font-semibold text-sky-200">Tuần hiện tại</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Week Switcher & Export Action Bar */}
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+              <div className="inline-flex items-center bg-white/10 border border-white/20 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => onChangeWeek(addDaysIso(selectedWeekStart, -7))}
+                  aria-label="Tuần trước"
+                  className="p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeWeek(currentWeekMonday)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Tuần này</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeWeek(addDaysIso(selectedWeekStart, 7))}
+                  aria-label="Tuần sau"
+                  className="p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={displayedItems.length === 0}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Xuất CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F2E6D] bg-white rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>In lịch tuần</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column (50%): Featured Campus Showcase & Duty Leadership Panel */}
+          <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[250px] lg:min-h-full bg-[#133B86] overflow-hidden border-t lg:border-t-0 lg:border-l border-white/15">
+            {!heroImgFailed ? (
+              <img
+                src={HERO_CAMPUS_IMAGE}
+                alt="Khuôn viên Trường Tiểu học và THCS Nguyễn Khuyến"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-br from-[#154396] to-[#0A204E] flex items-center justify-center opacity-40"
+              >
+                <SchoolCrest />
+              </div>
+            )}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#081A42]/92 via-[#0A204E]/40 to-[#0A204E]/15"
+            />
+            <div className="relative z-10 h-full flex flex-col justify-end p-4 sm:p-5 lg:p-6">
+              <div className="bg-[#081A42]/75 backdrop-blur-sm border border-white/20 rounded-xl p-3.5 sm:p-4 text-white space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200">
+                    <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Trực Ban Giám hiệu · Tuần {weekNumber}</span>
+                  </p>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={onEditAnnouncement}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-100 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Cập nhật</span>
+                    </button>
+                  )}
+                </div>
+                <p className="font-display text-base sm:text-lg font-bold text-white leading-snug text-balance">
+                  {announcement?.dutyOfficer || 'Ban Giám hiệu Trường TH & THCS Nguyễn Khuyến'}
+                </p>
+                <p className="text-xs text-blue-100/85 tabular-nums">
+                  Điều hành công tác nhà trường · {formatDisplayDate(selectedWeekStart)} –{' '}
+                  {formatDisplayDate(weekEndIso)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Weekly Focus Bar */}
+        <div className="px-4 sm:px-6 py-3.5 bg-white border-t border-b border-[#E7EEF7] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-sm text-slate-800 leading-relaxed min-w-0">
+            <span className="w-7 h-7 rounded-lg bg-[#EFF4FF] text-[#154396] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <Megaphone className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <span className="font-semibold text-[#0F2E6D]">Trọng tâm tuần: </span>
+              {announcement?.focusTheme ? (
+                <span>{announcement.focusTheme}</span>
+              ) : (
+                <span className="text-slate-500">
+                  Chưa cập nhật nội dung trọng tâm cho tuần này.
+                </span>
+              )}
+            </div>
+          </div>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={onEditAnnouncement}
+              className="self-start lg:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#154396] bg-[#EFF4FF] hover:bg-[#E1EBFF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Cập nhật trọng tâm</span>
+            </button>
+          )}
+        </div>
+
+        {/* 4-Column Interactive Weekly Overview Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#F4F8FF]">
+          <button
+            type="button"
+            onClick={() => {
+              setPriorityOnly(false);
+              setSelectedDayFilter('all');
+              onResetFilters();
+            }}
+            className="p-4 text-left hover:bg-[#E7EFFD] transition-colors group border-b border-r lg:border-b-0 border-[#DCE4F0]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
+                Tổng công việc tuần
+              </p>
+              <CalendarDays className="w-4 h-4 text-[#154396]/70 shrink-0" aria-hidden="true" />
+            </div>
+            <p className="font-mono tabular-nums text-2xl font-bold text-[#0F2E6D] mt-1">
+              {kpiStats.total}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              Trong tuần {weekNumber}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPriorityOnly(false);
+              onJumpToToday();
+            }}
+            className="p-4 text-left hover:bg-[#E7EFFD] transition-colors group border-b lg:border-b-0 lg:border-r border-[#DCE4F0]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
+                Lịch hôm nay
+              </p>
+              <CalendarCheck2 className="w-4 h-4 text-[#154396] shrink-0" aria-hidden="true" />
+            </div>
+            <p className="font-mono tabular-nums text-2xl font-bold text-[#154396] mt-1">
+              {kpiStats.todayCount}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              Ngày {formatShortDate(todayIso)}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPriorityOnly((prev) => !prev)}
+            className={`p-4 text-left transition-colors group border-r border-[#DCE4F0] ${
+              priorityOnly ? 'bg-[#E1EBFF]' : 'hover:bg-[#E7EFFD]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
+                {priorityOnly ? 'Đang lọc: Việc ưu tiên' : 'Quan trọng · Khẩn'}
+              </p>
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+            </div>
+            <p className="font-mono tabular-nums text-2xl font-bold text-amber-700 mt-1">
+              {kpiStats.priorityCount}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {priorityOnly ? 'Nhấn để xem tất cả' : 'Nhấn để lọc nhanh'}
+            </p>
+          </button>
+
+          <div className="p-4 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-600">Tiến độ thực hiện</p>
+              <span className="inline-flex items-center gap-1 font-mono tabular-nums text-xs font-semibold text-emerald-700">
+                <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{Math.round(kpiStats.completionRatio * 100)}%</span>
+              </span>
+            </div>
+            <p className="font-mono tabular-nums text-2xl font-bold text-slate-900 mt-1">
+              {kpiStats.completedCount}
+              <span className="text-sm font-normal text-slate-500">/{kpiStats.total}</span>
+            </p>
+            <div className="mt-2 h-1.5 w-full bg-[#D7E4FB] rounded-full overflow-hidden">
+              <div
+                style={{
+                  transform: `scaleX(${kpiStats.completionRatio})`,
+                  transformOrigin: 'left',
+                }}
+                className="h-full w-full bg-[#154396] rounded-full transition-transform duration-200 ease-out"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Search, View Mode Switcher & Day Strip Toolbar */}
+      <section className="no-print space-y-2.5">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Tìm nội dung, người chủ trì, phòng họp..."
+                aria-label="Tìm kiếm lịch công tác"
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm bg-white border border-[#C6D5EC] rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#154396] transition-colors"
+              />
+            </div>
+
+            {activeTab === 'week' && (
+              <div
+                role="group"
+                aria-label="Chế độ hiển thị lịch tuần"
+                className="inline-flex items-center p-1 bg-[#DCE8FC] rounded-lg self-start shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('timeline')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    viewMode === 'timeline'
+                      ? 'bg-[#154396] text-white font-semibold'
+                      : 'text-[#0F2E6D] hover:bg-white/60'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span>Theo ngày</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('matrix')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    viewMode === 'matrix'
+                      ? 'bg-[#154396] text-white font-semibold'
+                      : 'text-[#0F2E6D] hover:bg-white/60'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>Ma trận tuần</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {activeTab === 'week' && viewMode === 'timeline' && (
+            <div className="flex items-center gap-1 p-1 bg-[#DCE8FC] rounded-lg overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => setSelectedDayFilter('all')}
+                className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  selectedDayFilter === 'all'
+                    ? 'bg-[#154396] text-white font-semibold'
+                    : 'text-[#0F2E6D] hover:bg-white/60'
+                }`}
+              >
+                Cả tuần
+              </button>
+              {weekDays.map((day) => {
+                const active = selectedDayFilter === day.isoDate;
+                return (
+                  <button
+                    key={day.isoDate}
+                    type="button"
+                    onClick={() => setSelectedDayFilter(day.isoDate)}
+                    className={`px-2.5 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                      active
+                        ? 'bg-[#154396] text-white font-semibold'
+                        : day.isToday
+                        ? 'text-[#154396] font-bold bg-white hover:bg-white'
+                        : 'text-[#0F2E6D] hover:bg-white/60'
+                    }`}
+                  >
+                    {day.shortName} · {formatShortDate(day.isoDate)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Quick Department & Session Filter Bar */}
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="relative">
+            <Layers
+              className="w-4 h-4 text-[#154396] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              aria-label="Lọc theo bộ phận"
+              value={selectedDepartment}
+              onChange={(e) => onChangeDepartment(e.target.value as DepartmentType | 'all')}
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm font-medium text-[#0F2E6D] bg-white border border-[#C6D5EC] rounded-lg focus:outline-none focus:border-[#154396]"
+            >
+              <option value="all">Tất cả bộ phận</option>
+              {(Object.keys(DEPARTMENT_LABELS) as DepartmentType[]).map((dept) => (
+                <option key={dept} value={dept}>
+                  {DEPARTMENT_LABELS[dept]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1 p-1 bg-[#DCE8FC] rounded-lg">
+            {(['all', 'morning', 'afternoon', 'evening'] as const).map((sess) => {
+              const active = selectedSession === sess;
+              return (
+                <button
+                  key={sess}
+                  type="button"
+                  onClick={() => onChangeSession(sess)}
+                  className={`py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-[#154396] text-white font-semibold'
+                      : 'text-[#0F2E6D] hover:bg-white/60'
+                  }`}
+                >
+                  {sess === 'all' ? 'Tất cả' : SESSION_LABELS[sess]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {actionError && (
+        <div className="no-print p-3.5 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="text-xs font-semibold underline shrink-0"
+          >
+            Đóng
+          </button>
+        </div>
+      )}
+
+      {/* Loading Skeleton */}
+      {loading ? (
+        <div className="bg-white border border-[#DCE4F0] rounded-xl divide-y divide-[#DCE4F0]">
+          {[1, 2, 3, 4].map((row) => (
+            <div key={row} className="p-5 flex items-center gap-4 animate-pulse">
+              <div className="w-28 h-5 bg-slate-200 rounded" />
+              <div className="flex-1 space-y-2">
+                <div className="w-2/3 h-4 bg-slate-200 rounded" />
+                <div className="w-1/2 h-3 bg-slate-100 rounded" />
+              </div>
+              <div className="w-24 h-4 bg-slate-200 rounded hidden sm:block" />
+            </div>
+          ))}
+        </div>
+      ) : displayedItems.length === 0 ? (
+        /* Empty State */
+        <div className="bg-white border border-[#DCE4F0] rounded-xl p-10 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#EFF4FF] flex items-center justify-center text-[#154396]">
+            <Calendar className="w-6 h-6" />
+          </div>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h2 className="font-display text-lg font-semibold text-slate-900">
+              {hasActiveFilters || priorityOnly
+                ? 'Không tìm thấy lịch công tác phù hợp'
+                : activeTab === 'starred'
+                ? 'Chưa có công việc nào được đánh dấu'
+                : 'Tuần này chưa có lịch công tác được công bố'}
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {hasActiveFilters || priorityOnly
+                ? 'Thử xóa bộ lọc bộ phận, mức độ ưu tiên hoặc từ khóa tìm kiếm để xem toàn bộ lịch tuần.'
+                : activeTab === 'starred'
+                ? 'Nhấn biểu tượng ngôi sao ở từng công việc để ghim các cuộc họp hoặc lịch trực bạn cần theo dõi.'
+                : canEdit
+                ? 'Bạn có thể tự thêm từng đầu việc hoặc nạp nhanh bộ lịch công tác mẫu cho tuần học này.'
+                : 'Vui lòng quay lại sau khi Ban Giám hiệu hoặc Văn thư Trường Tiểu học và THCS Nguyễn Khuyến công bố lịch tuần.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            {(hasActiveFilters || priorityOnly) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPriorityOnly(false);
+                  onResetFilters();
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#DCE4F0] rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>Xóa bộ lọc</span>
+              </button>
+            )}
+            {!hasActiveFilters && !priorityOnly && activeTab !== 'starred' && canEdit && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onCreateItem(selectedWeekStart)}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#154396] rounded-lg hover:bg-[#103476] transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Thêm công việc đầu tiên</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSeed}
+                  disabled={seeding}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#154396] bg-[#EFF4FF] rounded-lg hover:bg-[#E1EBFF] disabled:opacity-60 transition-colors"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>{seeding ? 'Đang khởi tạo...' : 'Nạp lịch mẫu tuần học'}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : activeTab === 'week' && viewMode === 'matrix' ? (
+        /* Executive Weekly Matrix Grid View */
+        <div
+          key={`matrix-${selectedWeekStart}`}
+          className="animate-panel-in bg-white border border-[#B8CEF5] rounded-xl overflow-x-auto"
+        >
+          <table className="w-full min-w-[980px] border-collapse text-left">
+            <thead>
+              <tr className="bg-[#DDE8FC] border-b border-[#B8CEF5]">
+                <th className="sticky left-0 z-10 w-24 px-4 py-3.5 text-xs font-bold text-[#0F2E6D] bg-[#D5E3FC] border-r border-[#B8CEF5]">
+                  Buổi
+                </th>
+                {matrixDays.map((day) => (
+                  <th
+                    key={day.isoDate}
+                    className={`px-3.5 py-3.5 border-r last:border-r-0 border-[#B8CEF5] align-top ${
+                      day.isToday
+                        ? 'bg-[#154396] text-white'
+                        : 'bg-[#E5EEFD] text-[#0F2E6D]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold">
+                        {day.isToday ? (
+                          <CalendarCheck2 className="w-3.5 h-3.5 text-sky-200 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <CalendarDays className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{day.dayName}</span>
+                      </span>
+                      {day.isToday && (
+                        <span className="text-[11px] font-semibold text-sky-200">
+                          Hôm nay
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className={`font-mono tabular-nums text-xs font-medium mt-0.5 ${
+                        day.isToday ? 'text-blue-100' : 'text-[#154396]'
+                      }`}
+                    >
+                      {formatDisplayDate(day.isoDate)}
+                    </p>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DCE4F0]">
+              {matrixSessions.map((sess) => (
+                <tr key={sess} className="align-top">
+                  <th className="sticky left-0 z-10 px-4 py-4 bg-[#F1F6FF] border-r border-[#DCE4F0] text-left font-medium">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F2E6D]">
+                      <SessionIcon session={sess} />
+                      <span>{SESSION_LABELS[sess]}</span>
+                    </div>
+                  </th>
+                  {matrixDays.map((day) => {
+                    const cellItems = (itemsByDay.get(day.isoDate) || []).filter(
+                      (i) => i.session === sess
+                    );
+                    return (
+                      <td
+                        key={`${day.isoDate}-${sess}`}
+                        className={`p-2.5 border-r last:border-r-0 border-[#E7EEF7] align-top min-w-[152px] ${
+                          day.isToday ? 'bg-[#F4F8FF]' : 'bg-white'
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          {cellItems.length === 0 && !canEdit && (
+                            <p className="py-3 text-center text-xs text-slate-300 select-none">
+                              —
+                            </p>
+                          )}
+                          {cellItems.map((item) => {
+                            const isStarred = starredIds.includes(item.id);
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => onInspectItem(item)}
+                                className={`w-full text-left p-2.5 rounded-lg border transition-colors duration-150 hover:border-[#154396] hover:bg-[#EFF4FF]/80 ${
+                                  item.status === 'cancelled'
+                                    ? 'border-slate-200 bg-slate-50 opacity-65'
+                                    : item.priority === 'urgent'
+                                    ? 'border-red-200 bg-red-50/40'
+                                    : item.priority === 'important'
+                                    ? 'border-amber-200 bg-amber-50/40'
+                                    : 'border-[#DCE4F0] bg-white'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-1 text-xs">
+                                  <span className="inline-flex items-center gap-1 font-mono tabular-nums font-semibold text-[#154396]">
+                                    <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                    <span>
+                                      {item.startTime}–{item.endTime}
+                                    </span>
+                                  </span>
+                                  {isStarred && (
+                                    <Star
+                                      className="w-3.5 h-3.5 text-amber-500 shrink-0"
+                                      fill="currentColor"
+                                    />
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-xs font-semibold text-slate-900 mt-1 line-clamp-2 leading-snug ${
+                                    item.status === 'cancelled' ? 'line-through' : ''
+                                  }`}
+                                >
+                                  {item.title}
+                                </p>
+                                <p className="flex items-center gap-1 text-xs text-slate-600 mt-1 truncate">
+                                  <MapPin className="w-3 h-3 text-[#154396]/70 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{item.location}</span>
+                                </p>
+                                <p className="flex items-center gap-1 text-xs text-slate-500 truncate mt-0.5">
+                                  <UserIcon className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{item.host}</span>
+                                </p>
+                              </button>
+                            );
+                          })}
+
+                          {canEdit && (
+                            <button
+                              type="button"
+                              onClick={() => onCreateItem(day.isoDate, sess)}
+                              aria-label={`Thêm việc ${SESSION_LABELS[sess]} ${day.dayName}`}
+                              className="no-print w-full py-2 text-xs font-medium text-slate-500 hover:text-[#154396] hover:bg-[#EFF4FF] rounded-md transition-colors flex items-center justify-center gap-1"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Thêm</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        /* Executive Column-Aligned Weekly Schedule Sheet */
+        <div
+          key={`timeline-${selectedWeekStart}-${activeTab}`}
+          className="animate-panel-in bg-white border border-[#B8CEF5] rounded-xl overflow-hidden"
+        >
+          {/* Desktop Column Header Row */}
+          <div className="hidden lg:grid lg:grid-cols-12 bg-[#133B86] text-white text-xs font-semibold">
+            <div className="col-span-2 px-5 py-3 border-r border-white/15">
+              Thứ · Ngày
+            </div>
+            <div className="col-span-10 grid grid-cols-10 gap-4 px-5 py-3">
+              <div className="col-span-2">Thời gian · Buổi</div>
+              <div className="col-span-5">Nội dung công việc &amp; Thành phần</div>
+              <div className="col-span-2">Địa điểm · Chủ trì</div>
+              <div className="col-span-1 text-right no-print">Thao tác</div>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#B8CEF5]">
+            {visibleDays.map((day) => {
+              const dayItems = itemsByDay.get(day.isoDate) || [];
+              if (activeTab === 'starred' && dayItems.length === 0) return null;
+              if (day.isWeekend && dayItems.length === 0 && selectedDayFilter === 'all') {
+                return null;
+              }
+
+              return (
+                <section
+                  key={day.isoDate}
+                  className="grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                >
+                  {/* Day Header Bar (Mobile top banner + Desktop left blue spine) */}
+                  <div
+                    className={`lg:col-span-2 px-4 py-3.5 sm:px-5 lg:py-4 border-b lg:border-b-0 lg:border-r flex lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 ${
+                      day.isToday
+                        ? 'bg-gradient-to-r lg:bg-gradient-to-b from-[#154396] to-[#1D4ED8] text-white border-[#154396]'
+                        : 'bg-[#DCE8FC] text-[#0F2E6D] border-[#B8CEF5]'
+                    }`}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-1.5">
+                        {day.isToday ? (
+                          <CalendarCheck2 className="w-4 h-4 text-sky-200 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <CalendarDays className="w-4 h-4 text-[#154396] shrink-0" aria-hidden="true" />
+                        )}
+                        <h2
+                          className={`font-display text-sm sm:text-[15px] font-bold ${
+                            day.isToday ? 'text-white' : 'text-[#0F2E6D]'
+                          }`}
+                        >
+                          {day.dayName}
+                        </h2>
+                        {day.isToday && (
+                          <span className="text-xs font-semibold text-sky-200">
+                            · Hôm nay
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`font-mono tabular-nums text-xs font-semibold pl-5.5 ${
+                          day.isToday ? 'text-blue-100' : 'text-[#154396]'
+                        }`}
+                      >
+                        {day.displayDate}
+                      </p>
+                    </div>
+
+                    <div className="flex lg:flex-col items-center lg:items-start gap-3 lg:gap-1.5 lg:mt-3">
+                      <span
+                        className={`font-mono tabular-nums text-xs font-medium ${
+                          day.isToday ? 'text-blue-100' : 'text-[#1E40AF]'
+                        }`}
+                      >
+                        {dayItems.length} hoạt động
+                      </span>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => onCreateItem(day.isoDate)}
+                          aria-label={`Thêm công việc vào ${day.dayName}`}
+                          className={`no-print inline-flex items-center gap-1 text-xs font-semibold transition-colors py-1 px-2 -mr-2 lg:px-0 lg:mr-0 rounded-md ${
+                            day.isToday
+                              ? 'text-white hover:text-sky-200'
+                              : 'text-[#154396] hover:text-[#0F2E6D]'
+                          }`}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Thêm việc</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right Day Schedule Rows */}
+                  <div className="lg:col-span-10 divide-y divide-[#E2EBFB]">
+                    {dayItems.length === 0 ? (
+                      <div className="px-4 sm:px-5 py-4 flex items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
+                        <span className="inline-flex items-center gap-2">
+                          <CalendarOff className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                          <span>Không có lịch công tác chung trong ngày này.</span>
+                        </span>
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => onCreateItem(day.isoDate)}
+                            className="no-print inline-flex items-center gap-1 font-semibold text-[#154396] hover:underline shrink-0 py-1"
+                          >
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Lên lịch ngày này</span>
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      dayItems.map((item) => {
+                        const isStarred = starredIds.includes(item.id);
+                        const isLockedForEditor = !isAdmin && item.status !== 'scheduled';
+                        const isCancelled = item.status === 'cancelled';
+                        const isCompleted = item.status === 'completed';
+
+                        return (
+                          <article
+                            key={item.id}
+                            className={`grid grid-cols-1 lg:grid-cols-10 gap-2.5 lg:gap-4 px-4 py-4 sm:px-5 items-start transition-colors duration-150 hover:bg-[#F4F8FF] ${
+                              isCancelled ? 'opacity-65' : ''
+                            }`}
+                          >
+                            {/* Time & Session Column */}
+                            <div className="lg:col-span-2 flex lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 lg:gap-1">
+                              <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-sm sm:text-[15px] font-bold text-[#154396] whitespace-nowrap">
+                                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>
+                                  {item.startTime} – {item.endTime}
+                                </span>
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                                <SessionIcon session={item.session} />
+                                <span>Buổi {SESSION_LABELS[item.session].toLowerCase()}</span>
+                              </span>
+                            </div>
+
+                            {/* Main Content Column */}
+                            <div className="lg:col-span-5 min-w-0 space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                                <span className="inline-flex items-center gap-1 font-semibold text-[#154396]">
+                                  <DepartmentIcon department={item.department} />
+                                  <span>{DEPARTMENT_LABELS[item.department]}</span>
+                                </span>
+                                {item.priority === 'urgent' && (
+                                  <>
+                                    <span className="text-slate-300" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-semibold text-red-700">
+                                      <AlertCircle className="w-3.5 h-3.5" />
+                                      <span>{PRIORITY_LABELS[item.priority]}</span>
+                                    </span>
+                                  </>
+                                )}
+                                {item.priority === 'important' && (
+                                  <>
+                                    <span className="text-slate-300" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>{PRIORITY_LABELS[item.priority]}</span>
+                                    </span>
+                                  </>
+                                )}
+                                {isCompleted && (
+                                  <>
+                                    <span className="text-slate-300" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      <span>{STATUS_LABELS.completed}</span>
+                                    </span>
+                                  </>
+                                )}
+                                {isCancelled && (
+                                  <>
+                                    <span className="text-slate-300" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-medium text-red-700">
+                                      <Slash className="w-3.5 h-3.5" />
+                                      <span>{STATUS_LABELS.cancelled}</span>
+                                    </span>
+                                  </>
+                                )}
+                                {item.visibility === 'draft' && (
+                                  <>
+                                    <span className="text-slate-300" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+                                      <FileEdit className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>Bản nháp</span>
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => onInspectItem(item)}
+                                className={`text-left text-[15px] lg:text-sm font-semibold text-slate-900 hover:text-[#154396] transition-colors leading-snug ${
+                                  isCancelled ? 'line-through' : ''
+                                }`}
+                              >
+                                {item.title}
+                              </button>
+
+                              <p className="text-[13px] lg:text-xs text-slate-700 flex items-start gap-1.5 pt-0.5 leading-relaxed">
+                                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                <span>{item.participants}</span>
+                              </p>
+
+                              {item.notes && (
+                                <p className="text-[13px] lg:text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
+                                  <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+                                  <span>Lưu ý: {item.notes}</span>
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Location & Host Column */}
+                            <div className="lg:col-span-2 min-w-0 space-y-1 text-[13px] lg:text-xs pt-0.5 lg:pt-0">
+                              <p className="flex items-start gap-1.5 font-medium text-slate-900">
+                                <MapPin className="w-3.5 h-3.5 text-[#154396] shrink-0 mt-0.5" />
+                                <span>{item.location}</span>
+                              </p>
+                              <p className="flex items-start gap-1.5 text-slate-700">
+                                <UserIcon className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                <span>{item.host}</span>
+                              </p>
+                            </div>
+
+                            {/* Actions Column */}
+                            <div className="no-print lg:col-span-1 flex items-center lg:justify-end gap-1.5 lg:gap-1 pt-1 lg:pt-0 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onToggleStar(item.id)}
+                                aria-label={
+                                  isStarred
+                                    ? 'Bỏ đánh dấu theo dõi'
+                                    : 'Đánh dấu theo dõi công việc'
+                                }
+                                title={isStarred ? 'Đang theo dõi' : 'Đánh dấu theo dõi'}
+                                className={`min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center p-2 lg:p-1.5 rounded-lg border transition-colors ${
+                                  isStarred
+                                    ? 'border-amber-200 bg-amber-50 text-amber-600'
+                                    : 'border-[#E2EBFB] lg:border-transparent text-slate-500 hover:text-[#154396] hover:bg-[#EFF4FF]'
+                                }`}
+                              >
+                                <Star
+                                  className="w-4 h-4"
+                                  fill={isStarred ? 'currentColor' : 'none'}
+                                />
+                              </button>
+
+                              {canEdit && (
+                                <>
+                                  {isLockedForEditor ? (
+                                    <span
+                                      title="Công việc đã chốt trạng thái; chỉ Quản trị viên có thể mở lại"
+                                      className="p-2 lg:p-1.5 text-slate-400"
+                                    >
+                                      <Lock className="w-4 h-4" />
+                                    </span>
+                                  ) : (
+                                    <>
+                                      {item.status === 'scheduled' && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleQuickStatusAction(item.id, 'completed')
+                                          }
+                                          title="Đánh dấu đã hoàn thành"
+                                          aria-label="Đánh dấu đã hoàn thành"
+                                          className="min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center p-2 lg:p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg border border-[#E2EBFB] lg:border-transparent transition-colors"
+                                        >
+                                          <CheckCircle2 className="w-4 h-4" />
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => onEditItem(item)}
+                                        title="Chỉnh sửa"
+                                        aria-label={`Chỉnh sửa ${item.title}`}
+                                        className="min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center p-2 lg:p-1.5 text-slate-500 hover:text-[#154396] hover:bg-[#EFF4FF] rounded-lg border border-[#E2EBFB] lg:border-transparent transition-colors"
+                                      >
+                                        <Edit3 className="w-4 h-4" />
+                                      </button>
+                                      {confirmDeleteId === item.id ? (
+                                        <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteConfirm(item.id)}
+                                            className="text-xs font-semibold text-red-700 hover:underline whitespace-nowrap"
+                                          >
+                                            Xóa
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setConfirmDeleteId(null)}
+                                            className="text-xs text-slate-600"
+                                          >
+                                            Hủy
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteId(item.id)}
+                                          title="Xóa công việc"
+                                          aria-label={`Xóa ${item.title}`}
+                                          className="min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center p-2 lg:p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-lg border border-[#E2EBFB] lg:border-transparent transition-colors"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                        </button>
+                                      )}
+                                    </>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
