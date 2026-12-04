@@ -3,7 +3,9 @@ export type SessionType = 'morning' | 'afternoon' | 'evening';
 export type DepartmentType =
   | 'bgh'
   | 'chuyen_mon'
+  | 'dang_uy'
   | 'doan_the'
+  | 'doi_tntp'
   | 'hanh_chinh'
   | 'toan_truong';
 
@@ -107,9 +109,11 @@ export const SESSION_LABELS: Record<SessionType, string> = {
 
 export const DEPARTMENT_LABELS: Record<DepartmentType, string> = {
   toan_truong: 'Toàn trường',
+  dang_uy: 'Đảng ủy trường',
   bgh: 'Ban Giám hiệu',
   chuyen_mon: 'Tổ Chuyên môn',
   doan_the: 'Công đoàn · Đoàn thể',
+  doi_tntp: 'Đội TNTP',
   hanh_chinh: 'Hành chính · Văn phòng',
 };
 

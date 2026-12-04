@@ -64,7 +64,7 @@
         },
         "department": {
           "type": "string",
-          "enum": ["bgh", "chuyen_mon", "doan_the", "hanh_chinh", "toan_truong"],
+          "enum": ["bgh", "chuyen_mon", "dang_uy", "doan_the", "doi_tntp", "hanh_chinh", "toan_truong"],
           "description": "Responsible unit or department."
         },
         "priority": {
@@ -254,7 +254,7 @@
         },
         "preferredDepartment": {
           "type": "string",
-          "enum": ["all", "bgh", "chuyen_mon", "doan_the", "hanh_chinh", "toan_truong"],
+          "enum": ["all", "bgh", "chuyen_mon", "dang_uy", "doan_the", "doi_tntp", "hanh_chinh", "toan_truong"],
           "description": "Default department filter for this teacher."
         },
         "starredItemIds": {

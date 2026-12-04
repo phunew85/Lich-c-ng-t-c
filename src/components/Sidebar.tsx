@@ -15,6 +15,8 @@ import {
   Clock3,
   Copy,
   Flag,
+  Flame,
+  Landmark,
   Layers,
   ListTodo,
   LogIn,
@@ -36,9 +38,11 @@ import { WorkspaceTab } from './TopBar';
 
 const DEPARTMENT_ICONS: Record<DepartmentType, React.ReactNode> = {
   toan_truong: <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />,
+  dang_uy: <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />,
   bgh: <Award className="w-4 h-4 shrink-0" aria-hidden="true" />,
   chuyen_mon: <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />,
   doan_the: <Flag className="w-4 h-4 shrink-0" aria-hidden="true" />,
+  doi_tntp: <Flame className="w-4 h-4 shrink-0" aria-hidden="true" />,
   hanh_chinh: <ClipboardList className="w-4 h-4 shrink-0" aria-hidden="true" />,
 };
 
@@ -87,9 +91,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const counts: Record<string, number> = {
       all: items.length,
       toan_truong: 0,
+      dang_uy: 0,
       bgh: 0,
       chuyen_mon: 0,
       doan_the: 0,
+      doi_tntp: 0,
       hanh_chinh: 0,
     };
     for (const item of items) {

@@ -80,7 +80,7 @@ service cloud.firestore {
         data.location is string && data.location.size() >= 1 && data.location.size() <= 150 &&
         data.host is string && data.host.size() >= 1 && data.host.size() <= 120 &&
         data.participants is string && data.participants.size() >= 1 && data.participants.size() <= 200 &&
-        data.department in ['bgh', 'chuyen_mon', 'doan_the', 'hanh_chinh', 'toan_truong'] &&
+        data.department in ['bgh', 'chuyen_mon', 'dang_uy', 'doan_the', 'doi_tntp', 'hanh_chinh', 'toan_truong'] &&
         data.priority in ['normal', 'important', 'urgent'] &&
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
         data.visibility in ['school', 'draft'] &&
@@ -128,7 +128,7 @@ service cloud.firestore {
         data.keys().hasOnly(['userId', 'preferredDepartment', 'starredItemIds', 'updatedAt']) &&
         isValidId(data.userId) &&
         data.userId == docUid &&
-        data.preferredDepartment in ['all', 'bgh', 'chuyen_mon', 'doan_the', 'hanh_chinh', 'toan_truong'] &&
+        data.preferredDepartment in ['all', 'bgh', 'chuyen_mon', 'dang_uy', 'doan_the', 'doi_tntp', 'hanh_chinh', 'toan_truong'] &&
         data.starredItemIds is list &&
         data.starredItemIds.size() <= 50 &&
         (data.starredItemIds.size() == 0 || (data.starredItemIds[0] is string && data.starredItemIds[0].size() <= 128)) &&

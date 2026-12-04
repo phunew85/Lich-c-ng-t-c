@@ -20,6 +20,8 @@ import {
   FileEdit,
   FileText,
   Flag,
+  Flame,
+  Landmark,
   Layers,
   LayoutGrid,
   List,
@@ -27,6 +29,7 @@ import {
   MapPin,
   Megaphone,
   Moon,
+  Phone,
   Plus,
   Printer,
   RotateCcw,
@@ -152,12 +155,16 @@ const DepartmentIcon: React.FC<{ department: DepartmentType }> = ({ department }
   switch (department) {
     case 'toan_truong':
       return <Building2 className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'dang_uy':
+      return <Landmark className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
     case 'bgh':
       return <Award className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
     case 'chuyen_mon':
       return <BookOpen className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
     case 'doan_the':
       return <Flag className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
+    case 'doi_tntp':
+      return <Flame className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
     case 'hanh_chinh':
       return <ClipboardList className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />;
   }
@@ -389,7 +396,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
       <section className="no-print border border-[#C6D5EC] rounded-xl overflow-hidden bg-white">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Column (50%): Royal Blue Weekly Governance & Controls */}
-          <div className="lg:col-span-6 bg-gradient-to-br from-[#0A204E] via-[#133B86] to-[#1A4FB3] text-white p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-6 bg-gradient-to-br from-[#0A204E] via-[#133B86] to-[#1A4FB3] text-white p-4 sm:p-6 xl:p-7 flex flex-col justify-between gap-5 min-w-0">
             <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
               <SchoolCrest />
               <div className="min-w-0 space-y-1.5">
@@ -401,7 +408,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                     ? 'Lịch Công Tác Hôm Nay'
                     : activeTab === 'starred'
                     ? 'Công Việc Đang Theo Dõi'
-                    : `Lịch Công Tác Tuần Thứ ${weekNumber}`}
+                    : 'LỊCH CÔNG TÁC TUẦN'}
                 </h1>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-blue-100 pt-0.5">
                   <span className="tabular-nums font-medium text-white">
@@ -428,31 +435,31 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
             </div>
 
             {/* Week Switcher & Export Action Bar */}
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
-              <div className="inline-flex items-center bg-white/10 border border-white/20 rounded-lg p-0.5">
+            <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-white/15 min-w-0">
+              <div className="inline-flex items-center min-h-[36px] bg-white/10 border border-white/20 rounded-lg p-0.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => onChangeWeek(addDaysIso(selectedWeekStart, -7))}
                   aria-label="Tuần trước"
-                  className="p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
+                  className="p-1.5 xl:p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeWeek(currentWeekMonday)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 xl:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
                 >
-                  <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Tuần này</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeWeek(addDaysIso(selectedWeekStart, 7))}
                   aria-label="Tuần sau"
-                  className="p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
+                  className="p-1.5 xl:p-2 text-blue-100 hover:text-white hover:bg-white/15 rounded-md transition-colors"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
               </div>
 
@@ -460,19 +467,19 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                 type="button"
                 onClick={handleExportCsv}
                 disabled={displayedItems.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 transition-colors whitespace-nowrap"
+                className="flex-1 min-w-0 min-h-[36px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-white bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Xuất CSV</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F2E6D] bg-white rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
+                className="flex-1 min-w-0 min-h-[36px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[#0F2E6D] bg-white rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>In lịch tuần</span>
+                <Printer className="w-3.5 h-3.5 shrink-0" />
+                <span>In lịch</span>
               </button>
             </div>
           </div>
@@ -517,12 +524,9 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                     </button>
                   )}
                 </div>
-                <p className="font-display text-base sm:text-lg font-bold text-white leading-snug text-balance">
-                  {announcement?.dutyOfficer || 'Ban Giám hiệu Trường TH & THCS Nguyễn Khuyến'}
-                </p>
-                <p className="text-xs text-blue-100/85 tabular-nums">
-                  Điều hành công tác nhà trường · {formatDisplayDate(selectedWeekStart)} –{' '}
-                  {formatDisplayDate(weekEndIso)}
+                <p className="inline-flex flex-wrap items-center gap-2 font-display text-base sm:text-lg font-bold text-white leading-snug tabular-nums">
+                  <Phone className="w-4 h-4 text-sky-200 shrink-0" aria-hidden="true" />
+                  <span>0935.846.399 - 0944.987.448</span>
                 </p>
               </div>
             </div>
