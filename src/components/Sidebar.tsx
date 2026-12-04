@@ -388,7 +388,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      <aside className="no-print hidden lg:block w-[260px] shrink-0 border-r border-[#DCE4F0] bg-white min-h-[calc(100vh-4rem)]">
+      <aside className="no-print hidden lg:block w-[236px] xl:w-[260px] shrink-0 border-r border-[#DCE4F0] bg-white min-h-[calc(100vh-4rem)]">
         <div className="sticky top-16 h-[calc(100vh-4rem)]">{sidebarContent}</div>
       </aside>
 

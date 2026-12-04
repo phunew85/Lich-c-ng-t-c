@@ -432,7 +432,7 @@ function WeeklyScheduleApp() {
         />
 
         <div className="flex-1 min-w-0 flex flex-col">
-          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+          <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8 max-w-6xl mx-auto w-full">
             {authNotice && (
               <div className="mb-4 p-3.5 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2 min-w-0">

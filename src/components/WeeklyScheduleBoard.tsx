@@ -1018,15 +1018,15 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
           className="animate-panel-in bg-white border border-[#B8CEF5] rounded-xl overflow-hidden"
         >
           {/* Desktop Column Header Row */}
-          <div className="hidden lg:grid lg:grid-cols-12 bg-[#133B86] text-white text-xs font-semibold">
-            <div className="col-span-2 px-5 py-3 border-r border-white/15">
+          <div className="hidden lg:grid lg:grid-cols-[152px_minmax(0,1fr)] xl:grid-cols-[172px_minmax(0,1fr)] bg-[#133B86] text-white text-xs font-semibold">
+            <div className="px-4 xl:px-5 py-3 border-r border-white/15">
               Thứ · Ngày
             </div>
-            <div className="col-span-10 grid grid-cols-12 gap-4 px-5 py-3">
-              <div className="col-span-2">Thời gian · Buổi</div>
-              <div className="col-span-5">Nội dung công việc &amp; Thành phần</div>
-              <div className="col-span-3">Địa điểm · Chủ trì</div>
-              <div className="col-span-2 text-right no-print">Thao tác</div>
+            <div className="grid grid-cols-[152px_minmax(0,1.6fr)_minmax(0,1fr)_120px] gap-3 xl:grid-cols-[164px_minmax(0,1.65fr)_minmax(0,1fr)_124px] xl:gap-4 px-4 xl:px-5 py-3">
+              <div>Thời gian · Buổi</div>
+              <div>Nội dung công việc &amp; Thành phần</div>
+              <div>Địa điểm · Chủ trì</div>
+              <div className="text-right no-print">Thao tác</div>
             </div>
           </div>
 
@@ -1041,11 +1041,11 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
               return (
                 <section
                   key={day.isoDate}
-                  className="grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                  className="grid grid-cols-1 lg:grid-cols-[152px_minmax(0,1fr)] xl:grid-cols-[172px_minmax(0,1fr)] items-stretch"
                 >
                   {/* Day Header Bar (Mobile top banner + Desktop left blue spine) */}
                   <div
-                    className={`lg:col-span-2 px-4 py-3.5 sm:px-5 lg:py-4 border-b lg:border-b-0 lg:border-r flex lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 ${
+                    className={`px-4 py-3.5 sm:px-5 lg:px-4 xl:px-5 lg:py-4 border-b lg:border-b-0 lg:border-r flex lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 min-w-0 ${
                       day.isToday
                         ? 'bg-gradient-to-r lg:bg-gradient-to-b from-[#154396] to-[#1D4ED8] text-white border-[#154396]'
                         : 'bg-[#DCE8FC] text-[#0F2E6D] border-[#B8CEF5]'
@@ -1107,9 +1107,9 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                   </div>
 
                   {/* Right Day Schedule Rows */}
-                  <div className="lg:col-span-10 divide-y divide-[#E2EBFB]">
+                  <div className="min-w-0 divide-y divide-[#E2EBFB]">
                     {dayItems.length === 0 ? (
-                      <div className="px-4 sm:px-5 py-4 flex items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
+                      <div className="px-4 sm:px-5 lg:px-4 xl:px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
                         <span className="inline-flex items-center gap-2">
                           <CalendarOff className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                           <span>Không có lịch công tác chung trong ngày này.</span>
@@ -1135,26 +1135,26 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                         return (
                           <article
                             key={item.id}
-                            className={`grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 px-4 py-4 sm:px-5 items-start transition-colors duration-150 hover:bg-[#F4F8FF] ${
+                            className={`grid grid-cols-1 lg:grid-cols-[152px_minmax(0,1.6fr)_minmax(0,1fr)_120px] xl:grid-cols-[164px_minmax(0,1.65fr)_minmax(0,1fr)_124px] gap-2.5 lg:gap-3 xl:gap-4 px-4 py-4 sm:px-5 lg:px-4 xl:px-5 items-start transition-colors duration-150 hover:bg-[#F4F8FF] ${
                               isCancelled ? 'opacity-65' : ''
                             }`}
                           >
                             {/* Time & Session Column */}
-                            <div className="lg:col-span-2 flex lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 lg:gap-1">
-                              <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-sm sm:text-[15px] font-bold text-[#154396] whitespace-nowrap">
+                            <div className="min-w-0 flex flex-wrap lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2 lg:gap-1">
+                              <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-sm font-bold text-[#154396] whitespace-nowrap">
                                 <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                 <span>
                                   {item.startTime} – {item.endTime}
                                 </span>
                               </span>
-                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 whitespace-nowrap">
                                 <SessionIcon session={item.session} />
                                 <span>Buổi {SESSION_LABELS[item.session].toLowerCase()}</span>
                               </span>
                             </div>
 
                             {/* Main Content Column */}
-                            <div className="lg:col-span-5 min-w-0 space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                                 <span className="inline-flex items-center gap-1 font-semibold text-[#154396]">
                                   <DepartmentIcon department={item.department} />
@@ -1220,7 +1220,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onInspectItem(item)}
-                                className={`text-left text-[15px] lg:text-sm font-semibold text-slate-900 hover:text-[#154396] transition-colors leading-snug ${
+                                className={`text-left text-[15px] lg:text-sm font-semibold text-slate-900 hover:text-[#154396] transition-colors leading-snug break-words ${
                                   isCancelled ? 'line-through' : ''
                                 }`}
                               >
@@ -1229,31 +1229,31 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
 
                               <p className="text-[13px] lg:text-xs text-slate-700 flex items-start gap-1.5 pt-0.5 leading-relaxed">
                                 <Users className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                                <span>{item.participants}</span>
+                                <span className="min-w-0 break-words">{item.participants}</span>
                               </p>
 
                               {item.notes && (
                                 <p className="text-[13px] lg:text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
                                   <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                                  <span>Lưu ý: {item.notes}</span>
+                                  <span className="min-w-0 break-words">Lưu ý: {item.notes}</span>
                                 </p>
                               )}
                             </div>
 
                             {/* Location & Host Column */}
-                            <div className="lg:col-span-3 min-w-0 space-y-1 text-[13px] lg:text-xs pt-0.5 lg:pt-0">
+                            <div className="min-w-0 space-y-1 text-[13px] lg:text-xs pt-0.5 lg:pt-0">
                               <p className="flex items-start gap-1.5 font-medium text-slate-900">
                                 <MapPin className="w-3.5 h-3.5 text-[#154396] shrink-0 mt-0.5" />
-                                <span>{item.location}</span>
+                                <span className="min-w-0 break-words">{item.location}</span>
                               </p>
                               <p className="flex items-start gap-1.5 text-slate-700">
                                 <UserIcon className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                                <span>{item.host}</span>
+                                <span className="min-w-0 break-words">{item.host}</span>
                               </p>
                             </div>
 
                             {/* Actions Column */}
-                            <div className="no-print lg:col-span-2 flex items-center lg:justify-end gap-1.5 lg:gap-1 pt-1 lg:pt-0 shrink-0">
+                            <div className="no-print min-w-0 flex flex-wrap items-center lg:justify-end gap-1.5 lg:gap-0.5 pt-1 lg:pt-0 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => onToggleStar(item.id)}
