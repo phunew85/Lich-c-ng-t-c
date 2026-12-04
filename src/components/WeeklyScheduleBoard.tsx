@@ -540,7 +540,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
               <Megaphone className="w-[18px] h-[18px] animate-focus-icon" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <span className="block sm:inline font-display text-xs sm:text-[13px] font-bold uppercase tracking-wide text-[#154396] sm:mr-1.5 mb-0.5 sm:mb-0">
+              <span className="block sm:inline font-roboto text-xs sm:text-[13px] font-bold uppercase tracking-wide text-red-600 sm:mr-1.5 mb-0.5 sm:mb-0">
                 Trọng tâm tuần:
               </span>
               {announcement?.focusTheme ? (
