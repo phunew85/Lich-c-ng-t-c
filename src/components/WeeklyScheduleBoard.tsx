@@ -534,17 +534,21 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
         </div>
 
         {/* Weekly Focus Bar */}
-        <div className="px-4 sm:px-6 py-3.5 bg-white border-t border-b border-[#E7EEF7] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-2.5 text-sm text-slate-800 leading-relaxed min-w-0">
-            <span className="w-7 h-7 rounded-lg bg-[#EFF4FF] text-[#154396] inline-flex items-center justify-center shrink-0 mt-0.5">
-              <Megaphone className="w-4 h-4" aria-hidden="true" />
+        <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-[#E6EFFD] via-[#F2F7FF] to-[#E8F1FE] border-t border-b border-[#B8CEF5] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-start gap-3 leading-relaxed min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#154396] to-[#0F2E6D] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#154396]/10">
+              <Megaphone className="w-[18px] h-[18px] animate-focus-icon" aria-hidden="true" />
             </span>
-            <div className="min-w-0 pt-0.5">
-              <span className="font-semibold text-[#0F2E6D]">Trọng tâm tuần: </span>
+            <div className="min-w-0">
+              <span className="block sm:inline font-display text-xs sm:text-[13px] font-bold uppercase tracking-wide text-[#154396] sm:mr-1.5 mb-0.5 sm:mb-0">
+                Trọng tâm tuần:
+              </span>
               {announcement?.focusTheme ? (
-                <span>{announcement.focusTheme}</span>
+                <span className="text-sm sm:text-[15px] font-semibold text-[#0F2E6D] leading-snug">
+                  {announcement.focusTheme}
+                </span>
               ) : (
-                <span className="text-slate-500">
+                <span className="text-sm font-medium text-slate-600">
                   Chưa cập nhật nội dung trọng tâm cho tuần này.
                 </span>
               )}
@@ -554,7 +558,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
             <button
               type="button"
               onClick={onEditAnnouncement}
-              className="self-start lg:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#154396] bg-[#EFF4FF] hover:bg-[#E1EBFF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="self-start lg:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#154396] bg-white border border-[#B8CEF5] hover:bg-[#DCE8FC]/60 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Cập nhật trọng tâm</span>
