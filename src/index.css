@@ -38,31 +38,109 @@
 }
 
 @keyframes focusMegaphone {
-  0%, 68%, 100% {
+  0%, 55%, 100% {
     transform: rotate(0deg) scale(1);
   }
-  74% {
-    transform: rotate(-12deg) scale(1.08);
+  62% {
+    transform: rotate(-14deg) scale(1.1);
   }
-  80% {
-    transform: rotate(10deg) scale(1.08);
+  70% {
+    transform: rotate(12deg) scale(1.1);
+  }
+  78% {
+    transform: rotate(-8deg) scale(1.06);
   }
   86% {
-    transform: rotate(-6deg) scale(1.04);
+    transform: rotate(5deg) scale(1.03);
   }
-  92% {
-    transform: rotate(4deg) scale(1.02);
+}
+
+@keyframes focusRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  75%, 100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes focusSoundWave {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateX(0) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(1.5px) scale(1.08);
+  }
+}
+
+@keyframes focusSparkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.22) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes focusSheen {
+  0%, 55% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
   }
 }
 
 .animate-focus-icon {
   transform-origin: center;
-  animation: focusMegaphone 3s ease-in-out infinite;
+  animation: focusMegaphone 2.4s ease-in-out infinite;
+}
+
+.animate-focus-ripple {
+  animation: focusRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-focus-ripple-delayed {
+  animation: focusRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite;
+}
+
+.animate-focus-wave {
+  animation: focusSoundWave 1.6s ease-in-out infinite;
+}
+
+.animate-focus-sparkle {
+  animation: focusSparkle 2.2s ease-in-out infinite;
+}
+
+.focus-banner-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: focusSheen 5.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-panel-in,
-  .animate-focus-icon {
+  .animate-focus-icon,
+  .animate-focus-ripple,
+  .animate-focus-ripple-delayed,
+  .animate-focus-wave,
+  .animate-focus-sparkle,
+  .focus-banner-sheen::after {
     animation: none;
   }
 }

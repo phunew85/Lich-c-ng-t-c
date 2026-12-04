@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -100,46 +100,127 @@ interface WeeklyScheduleBoardProps {
   hasActiveFilters: boolean;
 }
 
-const SchoolCrest: React.FC = () => (
-  <svg
-    viewBox="0 0 48 48"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-    className="w-12 h-12 shrink-0 text-white"
-  >
-    <rect
-      x="3"
-      y="3"
-      width="42"
-      height="42"
-      rx="10"
-      fill="white"
-      fillOpacity="0.1"
-      stroke="currentColor"
-      strokeOpacity="0.45"
-      strokeWidth="1.5"
-    />
-    <path
-      d="M24 11.5L25.8 16.2L30.8 16.4L26.9 19.5L28.2 24.3L24 21.5L19.8 24.3L21.1 19.5L17.2 16.4L22.2 16.2L24 11.5Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M12.5 27.5C16.2 26.2 20.1 26.7 24 29C27.9 26.7 31.8 26.2 35.5 27.5V36.2C31.8 34.9 27.9 35.4 24 37.5C20.1 35.4 16.2 34.9 12.5 36.2V27.5Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M24 29V37.5"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-  </svg>
-);
+const SchoolCrest: React.FC<{ className?: string }> = ({
+  className = 'w-14 h-14 sm:w-16 sm:h-16 shrink-0',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const shieldGradId = `nk-shield-${uid}`;
+  const goldGradId = `nk-gold-${uid}`;
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <linearGradient id={shieldGradId} x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1D4ED8" />
+          <stop offset="55%" stopColor="#12367D" />
+          <stop offset="100%" stopColor="#081A42" />
+        </linearGradient>
+        <linearGradient id={goldGradId} x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="50%" stopColor="#FBBF24" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+
+      {/* Outer Heraldic Shield */}
+      <path
+        d="M32 4.5L53.5 11.2V29.5C53.5 43.8 44 53.9 32 59.5C20 53.9 10.5 43.8 10.5 29.5V11.2L32 4.5Z"
+        fill={`url(#${shieldGradId})`}
+        stroke={`url(#${goldGradId})`}
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Inner Institutional Border */}
+      <path
+        d="M32 8.2L49.8 13.8V29.4C49.8 41.6 41.9 50.3 32 55.3C22.1 50.3 14.2 41.6 14.2 29.4V13.8L32 8.2Z"
+        stroke="#93C5FD"
+        strokeOpacity="0.4"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+
+      {/* Rising Sun Rays & Academic Star */}
+      <path
+        d="M23.5 19.5C25.5 16.5 28.5 14.8 32 14.8C35.5 14.8 38.5 16.5 40.5 19.5"
+        stroke="#FDE68A"
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M32 10.2L33.25 13.3L36.6 13.5L34 15.6L34.85 18.85L32 17L29.15 18.85L30 15.6L27.4 13.5L30.75 13.3L32 10.2Z"
+        fill={`url(#${goldGradId})`}
+      />
+
+      {/* Scholarly Pen Nib (Honoring Nguyen Khuyen Heritage) */}
+      <path
+        d="M32 18.8L35.4 24.4L32 27.6L28.6 24.4L32 18.8Z"
+        fill={`url(#${goldGradId})`}
+      />
+      <path
+        d="M32 19.8V24.6"
+        stroke="#0A204E"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <circle cx="32" cy="24.6" r="0.85" fill="#0A204E" />
+
+      {/* Open Book of Knowledge */}
+      <path
+        d="M18.2 27.2C22.6 25.4 27.4 26 32 28.8C36.6 26 41.4 25.4 45.8 27.2V39.2C41.4 37.5 36.6 38.1 32 40.8C27.4 38.1 22.6 37.5 18.2 39.2V27.2Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M32 28.8V40.8"
+        stroke="#154396"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M21.4 30.8C24.2 30.1 26.8 30.4 29.1 31.4M21.4 34.1C24.2 33.4 26.8 33.7 29.1 34.7M42.6 30.8C39.8 30.1 37.2 30.4 34.9 31.4M42.6 34.1C39.8 33.4 37.2 33.7 34.9 34.7"
+        stroke="#154396"
+        strokeOpacity="0.45"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+
+      {/* Golden Laurel Sprigs */}
+      <path
+        d="M19.5 42.5C21 45.6 23.6 47.7 26.6 48.8M44.5 42.5C43 45.6 40.4 47.7 37.4 48.8"
+        stroke={`url(#${goldGradId})`}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18.6 40.2C20.2 40.5 21.4 41.6 21.5 43M45.4 40.2C43.8 40.5 42.6 41.6 42.5 43"
+        stroke="#FDE68A"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+
+      {/* School Monogram: NK */}
+      <text
+        x="32"
+        y="50.5"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontSize="8.5"
+        fontWeight="800"
+        letterSpacing="1.1"
+        fontFamily="Outfit, system-ui, sans-serif"
+      >
+        NK
+      </text>
+    </svg>
+  );
+};
 
 const SessionIcon: React.FC<{ session: SessionType }> = ({ session }) => {
   if (session === 'morning') {
@@ -534,31 +615,77 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
         </div>
 
         {/* Weekly Focus Bar */}
-        <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-[#E6EFFD] via-[#F2F7FF] to-[#E8F1FE] border-t border-b border-[#B8CEF5] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-3 leading-relaxed min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#154396] to-[#0F2E6D] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#154396]/10">
-              <Megaphone className="w-[18px] h-[18px] animate-focus-icon" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <span className="block sm:inline font-roboto text-xs sm:text-[13px] font-bold uppercase tracking-wide text-red-600 sm:mr-1.5 mb-0.5 sm:mb-0">
-                Trọng tâm tuần:
+        <div className="focus-banner-sheen relative overflow-hidden px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#DCE8FC] via-[#EEF5FF] to-[#E1ECFE] border-t border-b border-[#AFC7F0] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="relative z-10 flex items-start gap-4 min-w-0 flex-1">
+            <div className="relative w-12 h-12 shrink-0 mt-0.5 flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-xl border-2 border-[#154396]/45 animate-focus-ripple pointer-events-none"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-xl border-2 border-[#1D4ED8]/35 animate-focus-ripple-delayed pointer-events-none"
+              />
+              <span className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-[#1D4ED8] via-[#154396] to-[#0A204E] text-white inline-flex items-center justify-center shadow-sm">
+                <Megaphone className="w-5 h-5 animate-focus-icon" aria-hidden="true" />
+                <svg
+                  viewBox="0 0 12 20"
+                  fill="none"
+                  aria-hidden="true"
+                  className="w-2.5 h-4 -ml-0.5 text-amber-300 animate-focus-wave"
+                >
+                  <path
+                    d="M2 6.5C3.8 8 3.8 12 2 13.5"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M5.8 3.5C9.2 6.5 9.2 13.5 5.8 16.5"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
-              {announcement?.focusTheme ? (
-                <span className="text-sm sm:text-[15px] font-semibold text-[#0F2E6D] leading-snug">
-                  {announcement.focusTheme}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="inline-flex items-center gap-1.5 font-roboto text-xs sm:text-[13px] font-bold uppercase tracking-wider text-red-600">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-focus-sparkle shrink-0" aria-hidden="true" />
+                  <span>Trọng tâm tuần:</span>
                 </span>
-              ) : (
-                <span className="text-sm font-medium text-slate-600">
-                  Chưa cập nhật nội dung trọng tâm cho tuần này.
-                </span>
-              )}
+              </div>
+
+              <div
+                key={`focus-${selectedWeekStart}-${announcement?.focusTheme || 'empty'}`}
+                className="animate-panel-in mt-1.5 rounded-lg bg-white/90 border border-[#C6D5EC] px-3.5 py-2.5 shadow-[0_1px_4px_rgba(15,46,109,0.06)]"
+              >
+                {announcement?.focusTheme ? (
+                  <p className="text-[15px] sm:text-[17px] font-bold text-[#0F2E6D] leading-snug whitespace-pre-line">
+                    {announcement.focusTheme}
+                  </p>
+                ) : (
+                  <p className="text-sm font-medium text-slate-600">
+                    Chưa cập nhật nội dung trọng tâm cho tuần này.
+                  </p>
+                )}
+                {announcement?.dutyOfficer && (
+                  <p className="mt-1.5 pt-1.5 border-t border-[#E7EEF7] inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <UserCheck className="w-3.5 h-3.5 text-[#154396] shrink-0" aria-hidden="true" />
+                    <span>Trực lãnh đạo: {announcement.dutyOfficer}</span>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
+
           {canEdit && (
             <button
               type="button"
               onClick={onEditAnnouncement}
-              className="self-start lg:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#154396] bg-white border border-[#B8CEF5] hover:bg-[#DCE8FC]/60 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="relative z-10 self-start lg:self-center inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#154396] bg-white border border-[#AFC7F0] hover:bg-[#EFF4FF] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Cập nhật trọng tâm</span>
@@ -567,7 +694,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
         </div>
 
         {/* 4-Column Interactive Weekly Overview Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#F4F8FF]">
+        <div className="p-3 sm:p-4 bg-gradient-to-b from-[#EDF3FD] to-[#E6EEF9] grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
           <button
             type="button"
             onClick={() => {
@@ -575,20 +702,32 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
               setSelectedDayFilter('all');
               onResetFilters();
             }}
-            className="p-4 text-left hover:bg-[#E7EFFD] transition-colors group border-b border-r lg:border-b-0 border-[#DCE4F0]"
+            className="relative overflow-hidden bg-white border border-[#C6D5EC] rounded-xl p-3.5 sm:p-4 text-left shadow-[0_2px_10px_-3px_rgba(15,46,109,0.08)] hover:border-[#154396]/60 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(21,67,150,0.18)] transition-all duration-200 group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
-                Tổng công việc tuần
-              </p>
-              <CalendarDays className="w-4 h-4 text-[#154396]/70 shrink-0" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#0F2E6D] to-[#1D4ED8]"
+            />
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-[#154396] transition-colors">
+                  Tổng công việc
+                </p>
+                <p className="font-display tabular-nums text-2xl sm:text-[30px] font-bold text-[#0F2E6D] leading-none tracking-tight mt-2">
+                  {kpiStats.total}
+                </p>
+              </div>
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#EFF4FF] to-[#DCE8FC] border border-[#C6D5EC] text-[#154396] inline-flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <CalendarDays className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
+              </span>
             </div>
-            <p className="font-mono tabular-nums text-2xl font-bold text-[#0F2E6D] mt-1">
-              {kpiStats.total}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-              Trong tuần {weekNumber}
-            </p>
+            <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-600">
+              <span className="font-medium tabular-nums truncate">Trong tuần {weekNumber}</span>
+              <ChevronRight
+                className="w-3.5 h-3.5 text-[#154396]/60 shrink-0 group-hover:translate-x-0.5 group-hover:text-[#154396] transition-all"
+                aria-hidden="true"
+              />
+            </div>
           </button>
 
           <button
@@ -597,63 +736,110 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
               setPriorityOnly(false);
               onJumpToToday();
             }}
-            className="p-4 text-left hover:bg-[#E7EFFD] transition-colors group border-b lg:border-b-0 lg:border-r border-[#DCE4F0]"
+            className="relative overflow-hidden bg-white border border-[#C6D5EC] rounded-xl p-3.5 sm:p-4 text-left shadow-[0_2px_10px_-3px_rgba(15,46,109,0.08)] hover:border-[#0284C7]/60 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(2,132,199,0.18)] transition-all duration-200 group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
-                Lịch hôm nay
-              </p>
-              <CalendarCheck2 className="w-4 h-4 text-[#154396] shrink-0" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#154396] to-[#0EA5E9]"
+            />
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-[#0369A1] transition-colors">
+                  Lịch hôm nay
+                </p>
+                <p className="font-display tabular-nums text-2xl sm:text-[30px] font-bold text-[#154396] leading-none tracking-tight mt-2">
+                  {kpiStats.todayCount}
+                </p>
+              </div>
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#E0F2FE] to-[#DBEAFE] border border-[#BAE6FD] text-[#0369A1] inline-flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <CalendarCheck2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
+              </span>
             </div>
-            <p className="font-mono tabular-nums text-2xl font-bold text-[#154396] mt-1">
-              {kpiStats.todayCount}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-              Ngày {formatShortDate(todayIso)}
-            </p>
+            <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-600">
+              <span className="font-medium tabular-nums truncate">
+                Ngày {formatShortDate(todayIso)}
+              </span>
+              <ChevronRight
+                className="w-3.5 h-3.5 text-[#0369A1]/60 shrink-0 group-hover:translate-x-0.5 group-hover:text-[#0369A1] transition-all"
+                aria-hidden="true"
+              />
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setPriorityOnly((prev) => !prev)}
-            className={`p-4 text-left transition-colors group border-r border-[#DCE4F0] ${
-              priorityOnly ? 'bg-[#E1EBFF]' : 'hover:bg-[#E7EFFD]'
+            className={`relative overflow-hidden rounded-xl p-3.5 sm:p-4 text-left transition-all duration-200 group flex flex-col justify-between ${
+              priorityOnly
+                ? 'bg-[#FFFBEB] border-2 border-[#D97706] shadow-[0_8px_20px_-6px_rgba(217,119,6,0.22)]'
+                : 'bg-white border border-[#C6D5EC] shadow-[0_2px_10px_-3px_rgba(15,46,109,0.08)] hover:border-[#D97706]/60 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(217,119,6,0.16)]'
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-600 group-hover:text-[#154396] transition-colors">
-                {priorityOnly ? 'Đang lọc: Việc ưu tiên' : 'Quan trọng · Khẩn'}
-              </p>
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-mono tabular-nums text-2xl font-bold text-amber-700 mt-1">
-              {kpiStats.priorityCount}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {priorityOnly ? 'Nhấn để xem tất cả' : 'Nhấn để lọc nhanh'}
-            </p>
-          </button>
-
-          <div className="p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-600">Tiến độ thực hiện</p>
-              <span className="inline-flex items-center gap-1 font-mono tabular-nums text-xs font-semibold text-emerald-700">
-                <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{Math.round(kpiStats.completionRatio * 100)}%</span>
+            <span
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#D97706] to-[#F59E0B]"
+            />
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-[#B45309] transition-colors">
+                  {priorityOnly ? 'Đang lọc ưu tiên' : 'Quan trọng · Khẩn'}
+                </p>
+                <p className="font-display tabular-nums text-2xl sm:text-[30px] font-bold text-[#B45309] leading-none tracking-tight mt-2">
+                  {kpiStats.priorityCount}
+                </p>
+              </div>
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A]/80 border border-[#FCD34D]/70 text-[#B45309] inline-flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <AlertTriangle className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
               </span>
             </div>
-            <p className="font-mono tabular-nums text-2xl font-bold text-slate-900 mt-1">
-              {kpiStats.completedCount}
-              <span className="text-sm font-normal text-slate-500">/{kpiStats.total}</span>
-            </p>
-            <div className="mt-2 h-1.5 w-full bg-[#D7E4FB] rounded-full overflow-hidden">
-              <div
-                style={{
-                  transform: `scaleX(${kpiStats.completionRatio})`,
-                  transformOrigin: 'left',
-                }}
-                className="h-full w-full bg-[#154396] rounded-full transition-transform duration-200 ease-out"
+            <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-600">
+              <span className="font-medium truncate">
+                {priorityOnly ? 'Nhấn để xem tất cả' : 'Nhấn để lọc nhanh'}
+              </span>
+              <ChevronRight
+                className="w-3.5 h-3.5 text-[#B45309]/60 shrink-0 group-hover:translate-x-0.5 group-hover:text-[#B45309] transition-all"
+                aria-hidden="true"
               />
+            </div>
+          </button>
+
+          <div className="relative overflow-hidden bg-white border border-[#C6D5EC] rounded-xl p-3.5 sm:p-4 shadow-[0_2px_10px_-3px_rgba(15,46,109,0.08)] flex flex-col justify-between">
+            <span
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#059669] to-[#10B981]"
+            />
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Tiến độ tuần
+                </p>
+                <p className="font-display tabular-nums text-2xl sm:text-[30px] font-bold text-slate-900 leading-none tracking-tight mt-2">
+                  {kpiStats.completedCount}
+                  <span className="text-sm sm:text-base font-medium text-slate-400 ml-0.5">
+                    /{kpiStats.total}
+                  </span>
+                </p>
+              </div>
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D1FAE5] to-[#ECFDF5] border border-[#A7F3D0] text-[#047857] inline-flex items-center justify-center shrink-0">
+                <TrendingUp className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="mt-3 pt-2 border-t border-slate-100 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs">
+                <span className="text-slate-600 font-medium">Hoàn thành</span>
+                <span className="font-mono tabular-nums font-bold text-[#047857]">
+                  {Math.round(kpiStats.completionRatio * 100)}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full bg-[#E5EEFD] rounded-full overflow-hidden">
+                <div
+                  style={{
+                    transform: `scaleX(${kpiStats.completionRatio})`,
+                    transformOrigin: 'left',
+                  }}
+                  className="h-full w-full bg-gradient-to-r from-[#154396] via-[#0EA5E9] to-[#10B981] rounded-full transition-transform duration-300 ease-out"
+                />
+              </div>
             </div>
           </div>
         </div>
