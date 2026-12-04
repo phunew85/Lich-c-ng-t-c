@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
+import { AlertCircle, PenTool } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { RoleManagementView } from './components/RoleManagementView';
 import { ScheduleDetailModal } from './components/ScheduleDetailModal';
@@ -300,6 +301,16 @@ function WeeklyScheduleApp() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
+      if (code === 'auth/popup-blocked') {
+        setAuthNotice(
+          'Trình duyệt đang chặn cửa sổ đăng nhập Google. Vui lòng bật cho phép cửa sổ bật lên (pop-up) rồi thử lại.'
+        );
+        return;
+      }
       setAuthNotice(
         err instanceof Error
           ? `Đăng nhập không thành công: ${err.message}`
@@ -420,67 +431,86 @@ function WeeklyScheduleApp() {
           starredCount={starredIds.length}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-          {authNotice && (
-            <div className="mb-4 p-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-4">
-              <span>{authNotice}</span>
-              <button
-                type="button"
-                onClick={() => setAuthNotice(null)}
-                className="text-xs font-semibold underline shrink-0"
-              >
-                Đóng
-              </button>
-            </div>
-          )}
+        <div className="flex-1 min-w-0 flex flex-col">
+          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+            {authNotice && (
+              <div className="mb-4 p-3.5 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{authNotice}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthNotice(null)}
+                  className="text-xs font-semibold underline shrink-0"
+                >
+                  Đóng
+                </button>
+              </div>
+            )}
 
-          {activeTab === 'roles' && isAdmin ? (
-            <RoleManagementView
-              editors={editorsList}
-              admins={adminsList}
-              canDeleteAdmin={isBootstrappedAdmin}
-            />
-          ) : (
-            <WeeklyScheduleBoard
-              activeTab={activeTab}
-              selectedWeekStart={selectedWeekStart}
-              onChangeWeek={setSelectedWeekStart}
-              selectedDepartment={selectedDepartment}
-              onChangeDepartment={handleDepartmentChange}
-              selectedSession={selectedSession}
-              onChangeSession={setSelectedSession}
-              items={filteredItems}
-              allWeekItems={mergedWeekItems}
-              announcement={announcement}
-              loading={loadingItems}
-              canEdit={canEdit}
-              isAdmin={isAdmin}
-              starredIds={starredIds}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onToggleStar={handleToggleStar}
-              onInspectItem={(item) => setDetailItem(item)}
-              onEditItem={(item) => {
-                setEditingItem(item);
-                setModalDefaultDate(item.date);
-                setModalDefaultSession(item.session);
-                setItemModalOpen(true);
-              }}
-              onCreateItem={(d, sess) => handleOpenCreateModal(d, sess)}
-              onDeleteItem={deleteScheduleItem}
-              onQuickStatus={(id, st: ScheduleStatus) => updateScheduleStatus(id, st)}
-              onEditAnnouncement={() => setAnnModalOpen(true)}
-              onSeedSample={() => seedSampleWeekSchedule(selectedWeekStart, Boolean(announcement))}
-              onResetFilters={() => {
-                setSelectedDepartment('all');
-                setSelectedSession('all');
-                setSearchQuery('');
-              }}
-              onJumpToToday={() => handleSelectTab('today')}
-              hasActiveFilters={hasActiveFilters}
-            />
-          )}
-        </main>
+            {activeTab === 'roles' && isAdmin ? (
+              <RoleManagementView
+                editors={editorsList}
+                admins={adminsList}
+                canDeleteAdmin={isBootstrappedAdmin}
+              />
+            ) : (
+              <WeeklyScheduleBoard
+                activeTab={activeTab}
+                selectedWeekStart={selectedWeekStart}
+                onChangeWeek={setSelectedWeekStart}
+                selectedDepartment={selectedDepartment}
+                onChangeDepartment={handleDepartmentChange}
+                selectedSession={selectedSession}
+                onChangeSession={setSelectedSession}
+                items={filteredItems}
+                allWeekItems={mergedWeekItems}
+                announcement={announcement}
+                loading={loadingItems}
+                canEdit={canEdit}
+                isAdmin={isAdmin}
+                starredIds={starredIds}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onToggleStar={handleToggleStar}
+                onInspectItem={(item) => setDetailItem(item)}
+                onEditItem={(item) => {
+                  setEditingItem(item);
+                  setModalDefaultDate(item.date);
+                  setModalDefaultSession(item.session);
+                  setItemModalOpen(true);
+                }}
+                onCreateItem={(d, sess) => handleOpenCreateModal(d, sess)}
+                onDeleteItem={deleteScheduleItem}
+                onQuickStatus={(id, st: ScheduleStatus) => updateScheduleStatus(id, st)}
+                onEditAnnouncement={() => setAnnModalOpen(true)}
+                onSeedSample={() => seedSampleWeekSchedule(selectedWeekStart, Boolean(announcement))}
+                onResetFilters={() => {
+                  setSelectedDepartment('all');
+                  setSelectedSession('all');
+                  setSearchQuery('');
+                }}
+                onJumpToToday={() => handleSelectTab('today')}
+                hasActiveFilters={hasActiveFilters}
+              />
+            )}
+          </main>
+
+          <footer className="no-print border-t border-[#1D4ED8]/30 bg-gradient-to-r from-[#0A204E] via-[#133B86] to-[#1A4FB3] text-blue-100">
+            <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-center text-xs text-blue-100">
+              <p className="inline-flex items-center gap-1.5">
+                <PenTool className="w-3.5 h-3.5 text-sky-200 shrink-0" aria-hidden="true" />
+                <span className="text-blue-100">Tác giả:</span>
+                <span className="font-semibold text-white">Phan Văn Phú</span>
+                <span aria-hidden="true" className="text-blue-200/50">
+                  ·
+                </span>
+                <span className="tabular-nums text-blue-100/90">© {new Date().getFullYear()}</span>
+              </p>
+            </div>
+          </footer>
+        </div>
       </div>
 
       <ScheduleDetailModal

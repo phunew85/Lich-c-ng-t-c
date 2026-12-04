@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -207,6 +207,11 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
   const weekNumber = announcement?.weekNumber ?? getIsoWeekNumber(selectedWeekStart);
   const schoolYear = announcement?.schoolYear ?? getAcademicYear(selectedWeekStart);
 
+  useEffect(() => {
+    setSelectedDayFilter('all');
+    setConfirmDeleteId(null);
+  }, [selectedWeekStart]);
+
   // Live KPI stats derived from week items
   const kpiStats = useMemo(() => {
     const total = allWeekItems.length;
@@ -230,7 +235,8 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
       return todayDay ? [todayDay] : weekDays;
     }
     if (selectedDayFilter !== 'all') {
-      return weekDays.filter((d) => d.isoDate === selectedDayFilter);
+      const matched = weekDays.filter((d) => d.isoDate === selectedDayFilter);
+      return matched.length > 0 ? matched : weekDays;
     }
     return weekDays;
   }, [activeTab, weekDays, todayIso, selectedDayFilter]);
@@ -390,7 +396,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                 <p className="text-xs sm:text-sm font-medium text-blue-100/95">
                   Trường Tiểu học và THCS Nguyễn Khuyến
                 </p>
-                <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white leading-tight text-balance">
+                <h1 className="font-display text-xl sm:text-[26px] font-bold uppercase tracking-normal text-white leading-tight text-balance">
                   {activeTab === 'today'
                     ? 'Lịch Công Tác Hôm Nay'
                     : activeTab === 'starred'
@@ -647,89 +653,87 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
 
       {/* Search, View Mode Switcher & Day Strip Toolbar */}
       <section className="no-print space-y-2.5">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Tìm nội dung, người chủ trì, phòng họp..."
-                aria-label="Tìm kiếm lịch công tác"
-                className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm bg-white border border-[#C6D5EC] rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#154396] transition-colors"
-              />
-            </div>
-
-            {activeTab === 'week' && (
-              <div
-                role="group"
-                aria-label="Chế độ hiển thị lịch tuần"
-                className="inline-flex items-center p-1 bg-[#DCE8FC] rounded-lg self-start shrink-0"
-              >
-                <button
-                  type="button"
-                  onClick={() => setViewMode('timeline')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    viewMode === 'timeline'
-                      ? 'bg-[#154396] text-white font-semibold'
-                      : 'text-[#0F2E6D] hover:bg-white/60'
-                  }`}
-                >
-                  <List className="w-3.5 h-3.5" />
-                  <span>Theo ngày</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('matrix')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    viewMode === 'matrix'
-                      ? 'bg-[#154396] text-white font-semibold'
-                      : 'text-[#0F2E6D] hover:bg-white/60'
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Ma trận tuần</span>
-                </button>
-              </div>
-            )}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="relative flex-1 max-w-lg">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Tìm nội dung, người chủ trì, phòng họp..."
+              aria-label="Tìm kiếm lịch công tác"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm bg-white border border-[#C6D5EC] rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#154396] transition-colors"
+            />
           </div>
 
-          {activeTab === 'week' && viewMode === 'timeline' && (
-            <div className="flex items-center gap-1 p-1 bg-[#DCE8FC] rounded-lg overflow-x-auto">
+          {activeTab === 'week' && (
+            <div
+              role="group"
+              aria-label="Chế độ hiển thị lịch tuần"
+              className="inline-flex items-center p-1 bg-[#DCE8FC] rounded-lg self-start sm:self-auto shrink-0"
+            >
               <button
                 type="button"
-                onClick={() => setSelectedDayFilter('all')}
-                className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  selectedDayFilter === 'all'
+                onClick={() => setViewMode('timeline')}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  viewMode === 'timeline'
                     ? 'bg-[#154396] text-white font-semibold'
                     : 'text-[#0F2E6D] hover:bg-white/60'
                 }`}
               >
-                Cả tuần
+                <List className="w-3.5 h-3.5" />
+                <span>Theo ngày</span>
               </button>
-              {weekDays.map((day) => {
-                const active = selectedDayFilter === day.isoDate;
-                return (
-                  <button
-                    key={day.isoDate}
-                    type="button"
-                    onClick={() => setSelectedDayFilter(day.isoDate)}
-                    className={`px-2.5 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                      active
-                        ? 'bg-[#154396] text-white font-semibold'
-                        : day.isToday
-                        ? 'text-[#154396] font-bold bg-white hover:bg-white'
-                        : 'text-[#0F2E6D] hover:bg-white/60'
-                    }`}
-                  >
-                    {day.shortName} · {formatShortDate(day.isoDate)}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => setViewMode('matrix')}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  viewMode === 'matrix'
+                    ? 'bg-[#154396] text-white font-semibold'
+                    : 'text-[#0F2E6D] hover:bg-white/60'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Ma trận tuần</span>
+              </button>
             </div>
           )}
         </div>
+
+        {activeTab === 'week' && viewMode === 'timeline' && (
+          <div className="flex items-center gap-1 p-1 bg-[#DCE8FC] rounded-lg overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setSelectedDayFilter('all')}
+              className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                selectedDayFilter === 'all'
+                  ? 'bg-[#154396] text-white font-semibold'
+                  : 'text-[#0F2E6D] hover:bg-white/60'
+              }`}
+            >
+              Cả tuần
+            </button>
+            {weekDays.map((day) => {
+              const active = selectedDayFilter === day.isoDate;
+              return (
+                <button
+                  key={day.isoDate}
+                  type="button"
+                  onClick={() => setSelectedDayFilter(day.isoDate)}
+                  className={`px-2.5 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                    active
+                      ? 'bg-[#154396] text-white font-semibold'
+                      : day.isToday
+                      ? 'text-[#154396] font-bold bg-white hover:bg-white'
+                      : 'text-[#0F2E6D] hover:bg-white/60'
+                  }`}
+                >
+                  {day.shortName} · {formatShortDate(day.isoDate)}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Mobile Quick Department & Session Filter Bar */}
         <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1018,11 +1022,11 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
             <div className="col-span-2 px-5 py-3 border-r border-white/15">
               Thứ · Ngày
             </div>
-            <div className="col-span-10 grid grid-cols-10 gap-4 px-5 py-3">
+            <div className="col-span-10 grid grid-cols-12 gap-4 px-5 py-3">
               <div className="col-span-2">Thời gian · Buổi</div>
               <div className="col-span-5">Nội dung công việc &amp; Thành phần</div>
-              <div className="col-span-2">Địa điểm · Chủ trì</div>
-              <div className="col-span-1 text-right no-print">Thao tác</div>
+              <div className="col-span-3">Địa điểm · Chủ trì</div>
+              <div className="col-span-2 text-right no-print">Thao tác</div>
             </div>
           </div>
 
@@ -1047,8 +1051,8 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                         : 'bg-[#DCE8FC] text-[#0F2E6D] border-[#B8CEF5]'
                     }`}
                   >
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         {day.isToday ? (
                           <CalendarCheck2 className="w-4 h-4 text-sky-200 shrink-0" aria-hidden="true" />
                         ) : (
@@ -1062,13 +1066,13 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                           {day.dayName}
                         </h2>
                         {day.isToday && (
-                          <span className="text-xs font-semibold text-sky-200">
+                          <span className="text-xs font-semibold text-sky-200 whitespace-nowrap">
                             · Hôm nay
                           </span>
                         )}
                       </div>
                       <p
-                        className={`font-mono tabular-nums text-xs font-semibold pl-5.5 ${
+                        className={`font-mono tabular-nums text-xs font-semibold pl-[22px] ${
                           day.isToday ? 'text-blue-100' : 'text-[#154396]'
                         }`}
                       >
@@ -1131,7 +1135,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                         return (
                           <article
                             key={item.id}
-                            className={`grid grid-cols-1 lg:grid-cols-10 gap-2.5 lg:gap-4 px-4 py-4 sm:px-5 items-start transition-colors duration-150 hover:bg-[#F4F8FF] ${
+                            className={`grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 px-4 py-4 sm:px-5 items-start transition-colors duration-150 hover:bg-[#F4F8FF] ${
                               isCancelled ? 'opacity-65' : ''
                             }`}
                           >
@@ -1237,7 +1241,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                             </div>
 
                             {/* Location & Host Column */}
-                            <div className="lg:col-span-2 min-w-0 space-y-1 text-[13px] lg:text-xs pt-0.5 lg:pt-0">
+                            <div className="lg:col-span-3 min-w-0 space-y-1 text-[13px] lg:text-xs pt-0.5 lg:pt-0">
                               <p className="flex items-start gap-1.5 font-medium text-slate-900">
                                 <MapPin className="w-3.5 h-3.5 text-[#154396] shrink-0 mt-0.5" />
                                 <span>{item.location}</span>
@@ -1249,7 +1253,7 @@ export const WeeklyScheduleBoard: React.FC<WeeklyScheduleBoardProps> = ({
                             </div>
 
                             {/* Actions Column */}
-                            <div className="no-print lg:col-span-1 flex items-center lg:justify-end gap-1.5 lg:gap-1 pt-1 lg:pt-0 shrink-0">
+                            <div className="no-print lg:col-span-2 flex items-center lg:justify-end gap-1.5 lg:gap-1 pt-1 lg:pt-0 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => onToggleStar(item.id)}
