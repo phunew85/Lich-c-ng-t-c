@@ -118,6 +118,45 @@
   animation: focusSparkle 2.2s ease-in-out infinite;
 }
 
+@keyframes focusTextReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes focusTextShimmer {
+  0%, 100% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-focus-text {
+  background-image: linear-gradient(
+    110deg,
+    #0a204e 0%,
+    #0f2e6d 34%,
+    #1d4ed8 48%,
+    #0284c7 54%,
+    #0f2e6d 68%,
+    #0a204e 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    focusTextReveal 420ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    focusTextShimmer 4.5s ease-in-out infinite;
+}
+
 .focus-banner-sheen::after {
   content: "";
   position: absolute;
@@ -140,8 +179,14 @@
   .animate-focus-ripple-delayed,
   .animate-focus-wave,
   .animate-focus-sparkle,
+  .animate-focus-text,
   .focus-banner-sheen::after {
     animation: none;
+  }
+
+  .animate-focus-text {
+    background: none;
+    color: #0f2e6d;
   }
 }
 
